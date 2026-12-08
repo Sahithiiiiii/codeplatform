@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CANDIDATE
+  ADMIN
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum Language {
+  PYTHON
+  JAVA
+  CPP
+}
+
+enum SubmissionStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum Verdict {
+  ACCEPTED
+  WRONG_ANSWER
+  TIME_LIMIT_EXCEEDED
+  RUNTIME_ERROR
+  COMPILATION_ERROR
+  INTERNAL_ERROR
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(CANDIDATE)
+
+  createdProblems    Problem[]    @relation("ProblemCreator")
+  submissions        Submission[]
+  createdAssessments Assessment[] @relation("AssessmentCreator")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Problem {
+  id          String     @id @default(uuid())
+  title       String
+  slug        String     @unique
+  description String
+  difficulty  Difficulty
+
+  timeLimitMs   Int @default(2000)
+  memoryLimitMb Int @default(256)
+
+  createdById String
+  createdBy   User   @relation("ProblemCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  testCases   TestCase[]
+  submissions Submission[]
+  assessments AssessmentProblem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([difficulty])
+}
+
+model TestCase {
+  id        String  @id @default(uuid())
+  problemId String
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  input          String
+  expectedOutput String
+  isHidden       Boolean @default(false)
+  position       Int
+
+  createdAt DateTime @default(now())
+
+  @@unique([problemId, position])
+}
+
+model Assessment {
+  id          String  @id @default(uuid())
+  title       String
+  description String?
+
+  createdById String
+  createdBy   User   @relation("AssessmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  problems    AssessmentProblem[]
+  submissions Submission[]
+
+  startsAt DateTime?
+  endsAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AssessmentProblem {
+  assessmentId String
+  problemId    String
+  points       Int    @default(100)
+  position     Int
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  problem    Problem    @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@id([assessmentId, problemId])
+  @@unique([assessmentId, position])
+}
+
+model Submission {
+  id String @id @default(uuid())
+
+  userId       String
+  problemId    String
+  assessmentId String?
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  problem    Problem     @relation(fields: [problemId], references: [id], onDelete: Restrict)
+  assessment Assessment? @relation(fields: [assessmentId], references: [id], onDelete: SetNull)
+
+  sourceCode String
+  language   Language
+
+  status  SubmissionStatus @default(QUEUED)
+  verdict Verdict?
+
+  executionTimeMs Int?
+  memoryUsedMb    Int?
+  stdout          String?
+  stderr          String?
+  errorMessage    String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([problemId, createdAt])
+  @@index([status, createdAt])
+}
