@@ -43,6 +43,11 @@ export type Assessment = Prisma.AssessmentModel
  */
 export type AssessmentProblem = Prisma.AssessmentProblemModel
 /**
+ * Model AssessmentParticipant
+ * 
+ */
+export type AssessmentParticipant = Prisma.AssessmentParticipantModel
+/**
  * Model Submission
  * 
  */

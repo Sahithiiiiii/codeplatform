@@ -55,3 +55,22 @@ export const Verdict = {
 } as const
 
 export type Verdict = (typeof Verdict)[keyof typeof Verdict]
+
+
+export const AssessmentStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type AssessmentStatus = (typeof AssessmentStatus)[keyof typeof AssessmentStatus]
+
+
+export const ParticipationStatus = {
+  REGISTERED: 'REGISTERED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  SUBMITTED: 'SUBMITTED',
+  TIMED_OUT: 'TIMED_OUT'
+} as const
+
+export type ParticipationStatus = (typeof ParticipationStatus)[keyof typeof ParticipationStatus]

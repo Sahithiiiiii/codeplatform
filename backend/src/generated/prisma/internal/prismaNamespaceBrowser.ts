@@ -56,6 +56,7 @@ export const ModelName = {
   TestCase: 'TestCase',
   Assessment: 'Assessment',
   AssessmentProblem: 'AssessmentProblem',
+  AssessmentParticipant: 'AssessmentParticipant',
   Submission: 'Submission'
 } as const
 
@@ -121,6 +122,7 @@ export const AssessmentScalarFieldEnum = {
   id: 'id',
   title: 'title',
   description: 'description',
+  status: 'status',
   createdById: 'createdById',
   startsAt: 'startsAt',
   endsAt: 'endsAt',
@@ -141,11 +143,27 @@ export const AssessmentProblemScalarFieldEnum = {
 export type AssessmentProblemScalarFieldEnum = (typeof AssessmentProblemScalarFieldEnum)[keyof typeof AssessmentProblemScalarFieldEnum]
 
 
+export const AssessmentParticipantScalarFieldEnum = {
+  id: 'id',
+  assessmentId: 'assessmentId',
+  userId: 'userId',
+  status: 'status',
+  totalScore: 'totalScore',
+  startedAt: 'startedAt',
+  submittedAt: 'submittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssessmentParticipantScalarFieldEnum = (typeof AssessmentParticipantScalarFieldEnum)[keyof typeof AssessmentParticipantScalarFieldEnum]
+
+
 export const SubmissionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   problemId: 'problemId',
   assessmentId: 'assessmentId',
+  participantId: 'participantId',
   sourceCode: 'sourceCode',
   language: 'language',
   status: 'status',

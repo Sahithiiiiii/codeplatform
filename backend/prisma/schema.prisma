@@ -40,6 +40,19 @@ enum Verdict {
   INTERNAL_ERROR
 }
 
+enum AssessmentStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum ParticipationStatus {
+  REGISTERED
+  IN_PROGRESS
+  SUBMITTED
+  TIMED_OUT
+}
+
 model User {
   id           String   @id @default(uuid())
   name         String
@@ -47,9 +60,10 @@ model User {
   passwordHash String
   role         UserRole @default(CANDIDATE)
 
-  createdProblems    Problem[]    @relation("ProblemCreator")
+  createdProblems    Problem[]               @relation("ProblemCreator")
   submissions        Submission[]
-  createdAssessments Assessment[] @relation("AssessmentCreator")
+  createdAssessments Assessment[]            @relation("AssessmentCreator")
+  participations     AssessmentParticipant[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -94,15 +108,17 @@ model TestCase {
 }
 
 model Assessment {
-  id          String  @id @default(uuid())
+  id          String           @id @default(uuid())
   title       String
   description String?
+  status      AssessmentStatus @default(DRAFT)
 
   createdById String
   createdBy   User   @relation("AssessmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
 
-  problems    AssessmentProblem[]
-  submissions Submission[]
+  problems     AssessmentProblem[]
+  submissions  Submission[]
+  participants AssessmentParticipant[]
 
   startsAt DateTime?
   endsAt   DateTime?
@@ -124,16 +140,41 @@ model AssessmentProblem {
   @@unique([assessmentId, position])
 }
 
+model AssessmentParticipant {
+  id           String @id @default(uuid())
+  assessmentId String
+  userId       String
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  submissions Submission[]
+
+  status      ParticipationStatus @default(REGISTERED)
+  totalScore  Int                 @default(0)
+  startedAt   DateTime?
+  submittedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([assessmentId, userId])
+  @@index([userId, createdAt])
+  @@index([assessmentId, totalScore])
+}
+
 model Submission {
   id String @id @default(uuid())
 
-  userId       String
-  problemId    String
-  assessmentId String?
+  userId        String
+  problemId     String
+  assessmentId  String?
+  participantId String?
 
-  user       User        @relation(fields: [userId], references: [id], onDelete: Restrict)
-  problem    Problem     @relation(fields: [problemId], references: [id], onDelete: Restrict)
-  assessment Assessment? @relation(fields: [assessmentId], references: [id], onDelete: SetNull)
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  problem     Problem                @relation(fields: [problemId], references: [id], onDelete: Restrict)
+  assessment  Assessment?            @relation(fields: [assessmentId], references: [id], onDelete: SetNull)
+  participant AssessmentParticipant? @relation(fields: [participantId], references: [id], onDelete: Restrict)
 
   sourceCode String
   language   Language
@@ -153,4 +194,5 @@ model Submission {
   @@index([userId, createdAt])
   @@index([problemId, createdAt])
   @@index([status, createdAt])
+  @@index([participantId, createdAt])
 }

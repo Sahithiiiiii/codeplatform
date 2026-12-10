@@ -402,6 +402,7 @@ export const ModelName = {
   TestCase: 'TestCase',
   Assessment: 'Assessment',
   AssessmentProblem: 'AssessmentProblem',
+  AssessmentParticipant: 'AssessmentParticipant',
   Submission: 'Submission'
 } as const
 
@@ -418,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "problem" | "testCase" | "assessment" | "assessmentProblem" | "submission"
+    modelProps: "user" | "problem" | "testCase" | "assessment" | "assessmentProblem" | "assessmentParticipant" | "submission"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -792,6 +793,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AssessmentParticipant: {
+      payload: Prisma.$AssessmentParticipantPayload<ExtArgs>
+      fields: Prisma.AssessmentParticipantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AssessmentParticipantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentParticipantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AssessmentParticipantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentParticipantPayload>
+        }
+        findFirst: {
+          args: Prisma.AssessmentParticipantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentParticipantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AssessmentParticipantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentParticipantPayload>
+        }
+        findMany: {
+          args: Prisma.AssessmentParticipantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentParticipantPayload>[]
+        }
+        create: {
+          args: Prisma.AssessmentParticipantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentParticipantPayload>
+        }
+        createMany: {
+          args: Prisma.AssessmentParticipantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AssessmentParticipantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentParticipantPayload>[]
+        }
+        delete: {
+          args: Prisma.AssessmentParticipantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentParticipantPayload>
+        }
+        update: {
+          args: Prisma.AssessmentParticipantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentParticipantPayload>
+        }
+        deleteMany: {
+          args: Prisma.AssessmentParticipantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AssessmentParticipantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AssessmentParticipantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentParticipantPayload>[]
+        }
+        upsert: {
+          args: Prisma.AssessmentParticipantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentParticipantPayload>
+        }
+        aggregate: {
+          args: Prisma.AssessmentParticipantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAssessmentParticipant>
+        }
+        groupBy: {
+          args: Prisma.AssessmentParticipantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssessmentParticipantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AssessmentParticipantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssessmentParticipantCountAggregateOutputType> | number
+        }
+      }
+    }
     Submission: {
       payload: Prisma.$SubmissionPayload<ExtArgs>
       fields: Prisma.SubmissionFieldRefs
@@ -951,6 +1026,7 @@ export const AssessmentScalarFieldEnum = {
   id: 'id',
   title: 'title',
   description: 'description',
+  status: 'status',
   createdById: 'createdById',
   startsAt: 'startsAt',
   endsAt: 'endsAt',
@@ -971,11 +1047,27 @@ export const AssessmentProblemScalarFieldEnum = {
 export type AssessmentProblemScalarFieldEnum = (typeof AssessmentProblemScalarFieldEnum)[keyof typeof AssessmentProblemScalarFieldEnum]
 
 
+export const AssessmentParticipantScalarFieldEnum = {
+  id: 'id',
+  assessmentId: 'assessmentId',
+  userId: 'userId',
+  status: 'status',
+  totalScore: 'totalScore',
+  startedAt: 'startedAt',
+  submittedAt: 'submittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssessmentParticipantScalarFieldEnum = (typeof AssessmentParticipantScalarFieldEnum)[keyof typeof AssessmentParticipantScalarFieldEnum]
+
+
 export const SubmissionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   problemId: 'problemId',
   assessmentId: 'assessmentId',
+  participantId: 'participantId',
   sourceCode: 'sourceCode',
   language: 'language',
   status: 'status',
@@ -1096,6 +1188,34 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'AssessmentStatus'
+ */
+export type EnumAssessmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AssessmentStatus[]'
+ */
+export type ListEnumAssessmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ParticipationStatus'
+ */
+export type EnumParticipationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ParticipationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ParticipationStatus[]'
+ */
+export type ListEnumParticipationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ParticipationStatus[]'>
     
 
 
@@ -1310,6 +1430,7 @@ export type GlobalOmitConfig = {
   testCase?: Prisma.TestCaseOmit
   assessment?: Prisma.AssessmentOmit
   assessmentProblem?: Prisma.AssessmentProblemOmit
+  assessmentParticipant?: Prisma.AssessmentParticipantOmit
   submission?: Prisma.SubmissionOmit
 }
 
