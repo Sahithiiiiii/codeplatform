@@ -1,0 +1,85 @@
+
+
+import type { Request, Response } from "express";
+import { createSubmissionSchema } from "../validators/submissionvalidator.js";
+import { createSubmission } from "../services/submissionservice.js";
+
+export async function createSubmissionController(
+  req: Request,
+  res: Response
+) {
+  const validation = createSubmissionSchema.safeParse(req.body);
+
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid submission data",
+      errors: validation.error.issues
+    });
+  }
+
+  if (!req.auth) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required"
+    });
+  }
+
+  try {
+    const submission = await createSubmission(
+      validation.data,
+      req.auth.userId
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "Submission created successfully",
+      submission
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      const errors: Record<string, { status: number; message: string }> = {
+        PROBLEM_NOT_FOUND: {
+          status: 404,
+          message: "Problem not found"
+        },
+        PARTICIPANT_NOT_FOUND: {
+          status: 404,
+          message: "Join the assessment before submitting"
+        },
+        PARTICIPATION_NOT_ACTIVE: {
+          status: 409,
+          message: "Your assessment participation is not active"
+        },
+        ASSESSMENT_NOT_AVAILABLE: {
+          status: 409,
+          message: "Assessment is not available"
+        },
+        ASSESSMENT_ENDED: {
+          status: 409,
+          message: "Assessment deadline has passed"
+        },
+        PROBLEM_NOT_IN_ASSESSMENT: {
+          status: 400,
+          message: "This problem does not belong to the assessment"
+        }
+      };
+
+      const knownError = errors[error.message];
+
+      if (knownError) {
+        return res.status(knownError.status).json({
+          success: false,
+          message: knownError.message
+        });
+      }
+    }
+
+    console.error("Create submission error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}

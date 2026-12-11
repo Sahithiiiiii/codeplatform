@@ -5,7 +5,9 @@ import { authorizeRoles } from "../middleware/rolemiddleware.js";
 import {
   createAssessmentController,
   getPublishedAssessmentsController,
-  publishAssessmentController
+  publishAssessmentController,
+  startAssessmentController,
+  submitAssessmentController
 } from "../controllers/assessmentcontroller.js";
 const router = Router();
 
@@ -21,6 +23,18 @@ router.patch(
   authenticate,
   authorizeRoles("ADMIN"),
   publishAssessmentController
+);
+router.post(
+  "/:id/start",
+  authenticate,
+  authorizeRoles("CANDIDATE"),
+  startAssessmentController
+);
+router.post(
+  "/:id/submit",
+  authenticate,
+  authorizeRoles("CANDIDATE"),
+  submitAssessmentController
 );
 router.get(
   "/",

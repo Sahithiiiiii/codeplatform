@@ -233,3 +233,247 @@ export async function joinAssessment(
     throw error;
   }
 }
+export async function startAssessment(
+  assessmentId: string,
+  userId: string
+) {
+  const participationSelect = {
+    id: true,
+    assessmentId: true,
+    userId: true,
+    status: true,
+    startedAt: true,
+    submittedAt: true,
+    totalScore: true,
+    createdAt: true,
+    updatedAt: true
+  } as const;
+
+  const participation = await prisma.assessmentParticipant.findUnique({
+    where: {
+      assessmentId_userId: {
+        assessmentId,
+        userId
+      }
+    },
+    select: {
+      ...participationSelect,
+      assessment: {
+        select: {
+          status: true,
+          startsAt: true,
+          endsAt: true
+        }
+      }
+    }
+  });
+
+  if (!participation) {
+    throw new Error("PARTICIPANT_NOT_FOUND");
+  }
+
+  const { assessment, ...existingParticipation } = participation;
+
+  // An already-started candidate should not get a new start time.
+  if (participation.status === "IN_PROGRESS") {
+    return existingParticipation;
+  }
+
+  if (participation.status === "SUBMITTED") {
+    throw new Error("PARTICIPANT_SUBMITTED");
+  }
+
+  if (participation.status === "TIMED_OUT") {
+    throw new Error("PARTICIPANT_TIMED_OUT");
+  }
+
+  if (participation.status !== "REGISTERED") {
+    throw new Error("PARTICIPANT_CANNOT_START");
+  }
+
+  const now = new Date();
+
+  assertAssessmentCanStart(assessment, now);
+
+  // Atomic conditional update prevents concurrent requests
+  // from resetting the candidate's startedAt.
+  const [startedParticipation] =
+    await prisma.assessmentParticipant.updateManyAndReturn({
+      where: {
+        assessmentId,
+        userId,
+        status: "REGISTERED"
+      },
+      data: {
+        status: "IN_PROGRESS",
+        startedAt: now
+      },
+      select: participationSelect
+    });
+
+  if (startedParticipation) {
+    return startedParticipation;
+  }
+
+  // Another request may have started the assessment first.
+  const currentParticipation =
+    await prisma.assessmentParticipant.findUnique({
+      where: {
+        assessmentId_userId: {
+          assessmentId,
+          userId
+        }
+      },
+      select: {
+        ...participationSelect,
+        assessment: {
+          select: {
+            status: true,
+            startsAt: true,
+            endsAt: true
+          }
+        }
+      }
+    });
+
+  if (!currentParticipation) {
+    throw new Error("PARTICIPANT_NOT_FOUND");
+  }
+
+  const {
+    assessment: currentAssessment,
+    ...latestParticipation
+  } = currentParticipation;
+
+  if (currentParticipation.status === "IN_PROGRESS") {
+    return latestParticipation;
+  }
+
+  if (currentParticipation.status === "SUBMITTED") {
+    throw new Error("PARTICIPANT_SUBMITTED");
+  }
+
+  if (currentParticipation.status === "TIMED_OUT") {
+    throw new Error("PARTICIPANT_TIMED_OUT");
+  }
+
+  if (currentParticipation.status !== "REGISTERED") {
+    throw new Error("PARTICIPANT_CANNOT_START");
+  }
+
+  assertAssessmentCanStart(currentAssessment, new Date());
+
+  throw new Error("PARTICIPANT_CANNOT_START");
+}
+
+export async function submitAssessment(
+  assessmentId: string,
+  userId: string
+) {
+  const participationSelect = {
+    id: true,
+    assessmentId: true,
+    userId: true,
+    status: true,
+    startedAt: true,
+    submittedAt: true,
+    totalScore: true,
+    createdAt: true,
+    updatedAt: true
+  } as const;
+
+  const participation = await prisma.assessmentParticipant.findUnique({
+    where: {
+      assessmentId_userId: {
+        assessmentId,
+        userId
+      }
+    },
+    select: {
+      status: true
+    }
+  });
+
+  if (!participation) {
+    throw new Error("PARTICIPANT_NOT_FOUND");
+  }
+
+  assertParticipantCanSubmit(participation.status);
+
+  const [submittedParticipation] =
+    await prisma.assessmentParticipant.updateManyAndReturn({
+      where: {
+        assessmentId,
+        userId,
+        status: "IN_PROGRESS"
+      },
+      data: {
+        status: "SUBMITTED",
+        submittedAt: new Date()
+      },
+      select: participationSelect
+    });
+
+  if (submittedParticipation) {
+    return submittedParticipation;
+  }
+
+  // Re-read only when the conditional update loses a race.
+  const currentParticipation = await prisma.assessmentParticipant.findUnique({
+    where: {
+      assessmentId_userId: {
+        assessmentId,
+        userId
+      }
+    },
+    select: {
+      status: true
+    }
+  });
+
+  if (!currentParticipation) {
+    throw new Error("PARTICIPANT_NOT_FOUND");
+  }
+
+  assertParticipantCanSubmit(currentParticipation.status);
+  throw new Error("PARTICIPANT_CANNOT_SUBMIT");
+}
+
+function assertParticipantCanSubmit(status: string) {
+  if (status === "SUBMITTED") {
+    throw new Error("PARTICIPANT_ALREADY_SUBMITTED");
+  }
+
+  if (status === "TIMED_OUT") {
+    throw new Error("PARTICIPANT_TIMED_OUT");
+  }
+
+  if (status === "REGISTERED") {
+    throw new Error("PARTICIPANT_NOT_STARTED");
+  }
+
+  if (status !== "IN_PROGRESS") {
+    throw new Error("PARTICIPANT_CANNOT_SUBMIT");
+  }
+}
+
+function assertAssessmentCanStart(
+  assessment: {
+    status: string;
+    startsAt: Date | null;
+    endsAt: Date | null;
+  },
+  now: Date
+) {
+  if (assessment.status !== "PUBLISHED") {
+    throw new Error("ASSESSMENT_NOT_AVAILABLE");
+  }
+
+  if (assessment.startsAt && now < assessment.startsAt) {
+    throw new Error("ASSESSMENT_NOT_STARTED");
+  }
+
+  if (assessment.endsAt && now >= assessment.endsAt) {
+    throw new Error("ASSESSMENT_ENDED");
+  }
+}

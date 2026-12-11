@@ -8,7 +8,9 @@ import {
 import {
   createAssessment,
   getPublishedAssessments,
-  publishAssessment
+  publishAssessment,
+  startAssessment,
+  submitAssessment
 } from "../services/assessmentservice.js";
 
 export async function createAssessmentController(
@@ -116,6 +118,176 @@ export async function publishAssessmentController(
     }
 
     console.error("Publish assessment error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
+export async function startAssessmentController(
+  req: Request,
+  res: Response
+) {
+  const validation = assessmentIdSchema.safeParse(req.params.id);
+
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid assessment ID"
+    });
+  }
+
+  if (!req.auth) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required"
+    });
+  }
+
+  try {
+    const participation = await startAssessment(
+      validation.data,
+      req.auth.userId
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Assessment started successfully",
+      participation
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "PARTICIPANT_NOT_FOUND") {
+        return res.status(404).json({
+          success: false,
+          message: "You must join this assessment before starting it"
+        });
+      }
+
+      if (error.message === "ASSESSMENT_NOT_AVAILABLE") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment is not available"
+        });
+      }
+
+      if (error.message === "ASSESSMENT_NOT_STARTED") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment has not started yet"
+        });
+      }
+
+      if (error.message === "ASSESSMENT_ENDED") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment has ended"
+        });
+      }
+
+      if (error.message === "PARTICIPANT_SUBMITTED") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment participation has already been submitted"
+        });
+      }
+
+      if (error.message === "PARTICIPANT_TIMED_OUT") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment participation has timed out"
+        });
+      }
+
+      if (error.message === "PARTICIPANT_CANNOT_START") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment participation cannot be started"
+        });
+      }
+    }
+
+    console.error("Start assessment error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
+export async function submitAssessmentController(
+  req: Request,
+  res: Response
+) {
+  const validation = assessmentIdSchema.safeParse(req.params.id);
+
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid assessment ID"
+    });
+  }
+
+  if (!req.auth) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required"
+    });
+  }
+
+  try {
+    const participation = await submitAssessment(
+      validation.data,
+      req.auth.userId
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Assessment submitted successfully",
+      participation
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "PARTICIPANT_NOT_FOUND") {
+        return res.status(404).json({
+          success: false,
+          message: "You must join this assessment before submitting it"
+        });
+      }
+
+      if (error.message === "PARTICIPANT_ALREADY_SUBMITTED") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment participation has already been submitted"
+        });
+      }
+
+      if (error.message === "PARTICIPANT_TIMED_OUT") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment participation has timed out"
+        });
+      }
+
+      if (error.message === "PARTICIPANT_NOT_STARTED") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment participation has not been started"
+        });
+      }
+
+      if (error.message === "PARTICIPANT_CANNOT_SUBMIT") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment participation cannot be submitted"
+        });
+      }
+    }
+
+    console.error("Submit assessment error:", error);
 
     return res.status(500).json({
       success: false,
