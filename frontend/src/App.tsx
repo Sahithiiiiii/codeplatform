@@ -4,6 +4,7 @@ import { useAuth } from './auth/useAuth'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { AdminProblemsPage } from './pages/AdminProblemsPage'
 import './App.css'
 
 function AppContent() {
@@ -27,10 +28,16 @@ function AppContent() {
   }, [])
 
   useEffect(() => {
-    if (user) {
-      const destination = user.role === 'ADMIN' ? '/admin' : '/candidate'
-      if (pathname !== destination) {
-        window.history.replaceState({}, '', destination)
+    if (user?.role === 'ADMIN') {
+      if (pathname !== '/admin' && !pathname.startsWith('/admin/problems')) {
+        window.history.replaceState({}, '', '/admin')
+      }
+      return
+    }
+
+    if (user?.role === 'CANDIDATE') {
+      if (pathname !== '/candidate') {
+        window.history.replaceState({}, '', '/candidate')
       }
       return
     }
@@ -64,6 +71,9 @@ function AppContent() {
   }
 
   if (user) {
+    if (user.role === 'ADMIN' && pathname.startsWith('/admin/problems')) {
+      return <AdminProblemsPage pathname={pathname} />
+    }
     return <DashboardPage />
   }
 

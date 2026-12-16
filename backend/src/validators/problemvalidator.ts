@@ -1,11 +1,19 @@
 
 import { z } from "zod";
 
-const testCaseSchema = z.object({
+const createTestCaseSchema = z.object({
     input: z.string(),
     expectedOutput: z.string(),
     isHidden: z.boolean().default(false),
     position: z.number().int().positive()
+});
+
+const updateTestCaseSchema = z.object({
+    input: z.string(),
+    expectedOutput: z.string(),
+    isHidden: z.boolean(),
+    position: z.number().int().positive(),
+    id: z.string().uuid().optional()
 });
 
 export const createProblemSchema = z.object({
@@ -27,7 +35,7 @@ export const createProblemSchema = z.object({
     memoryLimitMb: z.number().int().min(16).max(1024)
         .default(256),
 
-    testCases: z.array(testCaseSchema).min(1)
+    testCases: z.array(createTestCaseSchema).min(1)
 }).superRefine((data, ctx) => {
     const positions = data.testCases.map(tc => tc.position);
 
@@ -60,21 +68,51 @@ export const updateProblemSchema = z.object({
 
     memoryLimitMb: z.number().int().min(16).max(1024).optional(),
 
-    testCases: z.array(testCaseSchema).min(1).optional()
+    testCases: z.array(updateTestCaseSchema).optional(),
+    removeTestCaseIds: z.array(z.string().uuid()).min(1).optional()
 }).strict().refine(
     (data) => Object.keys(data).length > 0,
     { message: "At least one field must be provided" }
 ).superRefine((data, ctx) => {
-    if (!data.testCases) return;
+    if (data.testCases) {
+        const positions = data.testCases.map(testCase => testCase.position);
+        if (new Set(positions).size !== positions.length) {
+            ctx.addIssue({
+                code: "custom",
+                message: "Test case positions must be unique",
+                path: ["testCases"]
+            });
+        }
 
-    const positions = data.testCases.map(tc => tc.position);
+        const ids = data.testCases.flatMap(testCase => testCase.id ? [testCase.id] : []);
+        if (new Set(ids).size !== ids.length) {
+            ctx.addIssue({
+                code: "custom",
+                message: "Test case IDs must be unique",
+                path: ["testCases"]
+            });
+        }
+    }
 
-    if (new Set(positions).size !== positions.length) {
-        ctx.addIssue({
-            code: "custom",
-            message: "Test case positions must be unique",
-            path: ["testCases"]
-        });
+    if (data.removeTestCaseIds) {
+        if (new Set(data.removeTestCaseIds).size !== data.removeTestCaseIds.length) {
+            ctx.addIssue({
+                code: "custom",
+                message: "Test case IDs to remove must be unique",
+                path: ["removeTestCaseIds"]
+            });
+        }
+
+        const submittedIds = new Set(
+            data.testCases?.flatMap(testCase => testCase.id ? [testCase.id] : []) ?? []
+        );
+        if (data.removeTestCaseIds.some(id => submittedIds.has(id))) {
+            ctx.addIssue({
+                code: "custom",
+                message: "A test case cannot be updated and removed in the same request",
+                path: ["removeTestCaseIds"]
+            });
+        }
     }
 });
 

@@ -2,7 +2,13 @@
 import { Router } from "express";
 import { authenticate } from "../middleware/authmiddleware.js";
 import { authorizeRoles } from "../middleware/rolemiddleware.js";
-import {createProblemController,getProblemsController,getProblemByIdController,updateProblemController} from "../controllers/problemcontroller.js";
+import {
+  createProblemController,
+  getAdminProblemByIdController,
+  getProblemByIdController,
+  getProblemsController,
+  updateProblemController
+} from "../controllers/problemcontroller.js";
 const router = Router();
 
 // Only authenticated admins can create problems
@@ -18,6 +24,13 @@ router.patch(
   authorizeRoles("ADMIN"),
   updateProblemController
 );
+router.get(
+  "/admin/:id",
+  authenticate,
+  authorizeRoles("ADMIN"),
+  getAdminProblemByIdController
+);
+router.get("/:id", getProblemByIdController);
 // Anyone can view all problems
 router.get(
     "/",

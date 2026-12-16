@@ -3,7 +3,14 @@ import type { Request, Response } from "express";
 import { Prisma } from "../generated/prisma/client.js";
 import {createProblemSchema,updateProblemSchema} from "../validators/problemvalidator.js";
 
-import {createProblem,getAllProblems,getProblemById,updateProblem} from "../services/problemservice.js";
+import {
+    createProblem,
+    getAdminProblemById,
+    getAllProblems,
+    getProblemById,
+    ProblemTestCaseUpdateError,
+    updateProblem
+} from "../services/problemservice.js";
 export async function createProblemController(
     req: Request,
     res: Response
@@ -119,6 +126,44 @@ export async function getProblemByIdController(
     }
 }
 
+export async function getAdminProblemByIdController(
+    req: Request,
+    res: Response
+) {
+    try {
+        const id = req.params.id;
+
+        if (
+            typeof id !== "string" ||
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid problem ID"
+            });
+        }
+
+        const problem = await getAdminProblemById(id);
+        if (!problem) {
+            return res.status(404).json({
+                success: false,
+                message: "Problem not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            problem
+        });
+    } catch (error) {
+        console.error("Get admin problem error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+}
+
 export async function updateProblemController(
   req: Request,
   res: Response
@@ -152,6 +197,13 @@ export async function updateProblemController(
     });
 
   } catch (error) {
+    if (error instanceof ProblemTestCaseUpdateError) {
+      return res.status(400).json({
+        success: false,
+        message: error.message
+      });
+    }
+
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2025") {
         return res.status(404).json({

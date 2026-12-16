@@ -1,5 +1,6 @@
 import { useAuth } from '../auth/useAuth'
 import { Brand } from '../components/Brand'
+import { AppLink } from '../components/AppLink'
 
 export function DashboardPage() {
   const { user, logout } = useAuth()
@@ -32,6 +33,11 @@ export function DashboardPage() {
                 ? 'Assessment management tools will be available here as the platform grows.'
                 : 'Assessment details and candidate tools will appear here when they are available.'}
             </p>
+            {isAdmin && (
+              <AppLink className="text-link dashboard-action" to="/admin/problems">
+                Manage problems
+              </AppLink>
+            )}
           </div>
         </div>
       </section>
