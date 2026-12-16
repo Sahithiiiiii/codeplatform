@@ -1,8 +1,15 @@
 
-
 import type { Request, Response } from "express";
+import { z } from "zod";
+
 import { createSubmissionSchema } from "../validators/submissionvalidator.js";
-import { createSubmission } from "../services/submissionservice.js";
+
+import {
+  createSubmission,
+  getSubmissionStatus
+} from "../services/submissionservice.js";
+
+const submissionIdSchema = z.string().uuid();
 
 export async function createSubmissionController(
   req: Request,
@@ -62,6 +69,10 @@ export async function createSubmissionController(
         PROBLEM_NOT_IN_ASSESSMENT: {
           status: 400,
           message: "This problem does not belong to the assessment"
+        },
+        QUEUE_UNAVAILABLE: {
+          status: 503,
+          message: "Submission was saved, but execution queue is unavailable"
         }
       };
 
@@ -76,6 +87,63 @@ export async function createSubmissionController(
     }
 
     console.error("Create submission error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
+export async function getSubmissionStatusController(
+  req: Request,
+  res: Response
+) {
+  const validation = submissionIdSchema.safeParse(req.params.id);
+
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid submission ID"
+    });
+  }
+
+  if (!req.auth) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required"
+    });
+  }
+
+  try {
+    const submission = await getSubmissionStatus(
+      validation.data,
+      req.auth.userId,
+      req.auth.role
+    );
+
+    return res.status(200).json({
+      success: true,
+      submission
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "SUBMISSION_NOT_FOUND") {
+        return res.status(404).json({
+          success: false,
+          message: "Submission not found"
+        });
+      }
+
+      if (error.message === "SUBMISSION_FORBIDDEN") {
+        return res.status(403).json({
+          success: false,
+          message: "You don't have permission to access this submission"
+        });
+      }
+    }
+
+    console.error("Get submission status error:", error);
 
     return res.status(500).json({
       success: false,

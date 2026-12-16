@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { createSubmissionController } from "../controllers/submissioncontroller.js";
+import {
+  createSubmissionController,
+  getSubmissionStatusController
+} from "../controllers/submissioncontroller.js";
 import { authenticate } from "../middleware/authmiddleware.js";
 import { authorizeRoles } from "../middleware/rolemiddleware.js";
 
@@ -11,5 +14,7 @@ router.post(
   authorizeRoles("CANDIDATE"),
   createSubmissionController
 );
+
+router.get("/:id", authenticate, getSubmissionStatusController);
 
 export default router;

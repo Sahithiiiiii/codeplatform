@@ -8,7 +8,10 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "create:admin": "tsx src/scripts/createadmin.ts"
+    "create:admin": "tsx src/scripts/createadmin.ts",
+    "worker:dev": "tsx watch src/worker.ts",
+    "worker:start": "node dist/worker.js",
+    "reset:admin": "tsx src/scripts/resetadminpassword.ts"
 
   },
   "keywords": [],

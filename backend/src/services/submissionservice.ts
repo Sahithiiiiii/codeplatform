@@ -1,7 +1,7 @@
 
 import { prisma } from "../config/prisma.js";
 import type { CreateSubmissionInput } from "../validators/submissionvalidator.js";
-
+import { submissionQueue } from "../queues/submissionqueue.js";
 export async function createSubmission(
   data: CreateSubmissionInput,
   userId: string
@@ -103,5 +103,106 @@ export async function createSubmission(
     });
   });
 
-  return submission;
+  try {
+  await submissionQueue.add(
+    "execute-submission",
+    {
+      submissionId: submission.id
+    },
+    {
+      jobId: submission.id,
+      attempts: 3,
+      backoff: {
+        type: "exponential",
+        delay: 2000
+      },
+      removeOnComplete: 1000,
+      removeOnFail: 5000
+    }
+  );
+} catch (error) {
+  await prisma.submission.update({
+    where: {
+      id: submission.id
+    },
+    data: {
+      status: "FAILED",
+      verdict: "INTERNAL_ERROR",
+      errorMessage: "Unable to add submission to execution queue"
+    }
+  });
+
+  throw new Error("QUEUE_UNAVAILABLE");
+}
+
+return submission;
+}
+
+export async function getSubmissionStatus(
+  submissionId: string,
+  userId: string,
+  role: "ADMIN" | "CANDIDATE"
+) {
+  const submission = await prisma.submission.findUnique({
+    where: {
+      id: submissionId
+    },
+    select: {
+      id: true,
+      userId: true,
+      language: true,
+      status: true,
+      verdict: true,
+      executionTimeMs: true,
+      memoryUsedMb: true,
+      createdAt: true,
+      problem: {
+        select: {
+          id: true,
+          title: true
+        }
+      }
+    }
+  });
+
+  if (!submission) {
+    throw new Error("SUBMISSION_NOT_FOUND");
+  }
+
+  if (role !== "ADMIN" && submission.userId !== userId) {
+    throw new Error("SUBMISSION_FORBIDDEN");
+  }
+
+  let errorMessage: string | null = null;
+
+  if (submission.status === "FAILED") {
+    errorMessage = "Submission processing failed. Please try again later.";
+  } else if (submission.status === "COMPLETED") {
+    switch (submission.verdict) {
+      case "COMPILATION_ERROR":
+        errorMessage = "Compilation failed.";
+        break;
+      case "RUNTIME_ERROR":
+        errorMessage = "Program terminated with a runtime error.";
+        break;
+      case "TIME_LIMIT_EXCEEDED":
+        errorMessage = "Execution time limit exceeded.";
+        break;
+      case "INTERNAL_ERROR":
+        errorMessage = "The submission could not be evaluated.";
+        break;
+    }
+  }
+
+  return {
+    id: submission.id,
+    problem: submission.problem,
+    language: submission.language,
+    status: submission.status,
+    verdict: submission.verdict,
+    executionTimeMs: submission.executionTimeMs,
+    memoryUsedMb: submission.memoryUsedMb,
+    createdAt: submission.createdAt,
+    errorMessage
+  };
 }
