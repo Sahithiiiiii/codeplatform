@@ -5,6 +5,7 @@ import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { AdminProblemsPage } from './pages/AdminProblemsPage'
+import { CandidateDashboardPage } from './pages/CandidateDashboardPage'
 import './App.css'
 
 function AppContent() {
@@ -73,6 +74,9 @@ function AppContent() {
   if (user) {
     if (user.role === 'ADMIN' && pathname.startsWith('/admin/problems')) {
       return <AdminProblemsPage pathname={pathname} />
+    }
+    if (user.role === 'CANDIDATE') {
+      return <CandidateDashboardPage />
     }
     return <DashboardPage />
   }

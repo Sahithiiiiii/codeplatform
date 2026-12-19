@@ -482,6 +482,317 @@
   font-size: 12px;
 }
 
+.candidate-dashboard-main {
+  width: min(100% - 48px, 1120px);
+  margin: 0 auto;
+  padding: clamp(42px, 7vw, 78px) 0;
+}
+
+.candidate-welcome {
+  margin-bottom: 48px;
+}
+
+.candidate-welcome .eyebrow,
+.candidate-section-heading .eyebrow {
+  margin-bottom: 11px;
+  color: #657bd0;
+}
+
+.candidate-welcome h1 {
+  margin: 0;
+  color: #17213a;
+  font-size: clamp(34px, 5vw, 50px);
+  font-weight: 650;
+  letter-spacing: -2px;
+}
+
+.candidate-welcome p,
+.candidate-section-heading p {
+  margin: 10px 0 0;
+  color: #788196;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.candidate-section + .candidate-section {
+  margin-top: 52px;
+}
+
+.candidate-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.candidate-section-heading h2 {
+  margin: 0;
+  color: #17213a;
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.8px;
+}
+
+.candidate-section-heading p {
+  font-size: 12px;
+}
+
+.assessment-total {
+  padding: 8px 11px;
+  border: 1px solid #e1e6f4;
+  border-radius: 20px;
+  color: #5b6eb5;
+  background: #f5f7ff;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.candidate-assessment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.candidate-assessment-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e5e9f1;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(24, 34, 59, 0.025);
+}
+
+.candidate-assessment-card-top,
+.candidate-assessment-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.candidate-assessment-badges {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.assessment-status-badge,
+.assessment-schedule-badge {
+  display: inline-flex;
+  min-height: 25px;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.assessment-status-published {
+  color: #405dca;
+  background: #eef2ff;
+}
+
+.assessment-schedule-upcoming {
+  color: #95651a;
+  background: #fff5df;
+}
+
+.assessment-schedule-open {
+  color: #21805d;
+  background: #e8f7f0;
+}
+
+.assessment-schedule-ended {
+  color: #a64c55;
+  background: #fff0f0;
+}
+
+.assessment-problem-count {
+  color: #81899a;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.candidate-assessment-card h3 {
+  margin: 19px 0 0;
+  color: #26314b;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.35px;
+  overflow-wrap: anywhere;
+}
+
+.candidate-assessment-description {
+  min-height: 40px;
+  margin: 9px 0 0;
+  color: #788196;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.assessment-schedule {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+  padding: 14px 0;
+  border-top: 1px solid #eef0f4;
+  border-bottom: 1px solid #eef0f4;
+}
+
+.assessment-schedule dt {
+  margin-bottom: 5px;
+  color: #9098a8;
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.assessment-schedule dd {
+  margin: 0;
+  color: #59647a;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.candidate-join-unavailable {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #786026;
+}
+
+.candidate-join-unavailable > span,
+.candidate-limitation-icon {
+  display: grid;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  margin-top: 1px;
+  border: 1px solid #c5a75f;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.candidate-join-unavailable p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.assessment-join-disabled {
+  width: 100%;
+  min-height: 39px;
+  margin-top: 13px;
+  font-size: 11px;
+}
+
+.assessment-join-disabled:disabled {
+  color: #7e8798;
+  background: #f6f7fa;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.candidate-state,
+.candidate-empty-state {
+  display: flex;
+  min-height: 190px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  border: 1px dashed #dfe3eb;
+  border-radius: 13px;
+  color: #788196;
+  background: rgba(255, 255, 255, 0.72);
+  text-align: center;
+}
+
+.candidate-state .spinner {
+  color: #4a68d6;
+}
+
+.candidate-state p,
+.candidate-empty-state p {
+  color: #838b9c;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.candidate-empty-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
+  color: #536ed0;
+  background: #eef2ff;
+  font-size: 24px;
+}
+
+.candidate-empty-state h3 {
+  margin: 14px 0 0;
+  color: #26314b;
+  font-size: 15px;
+}
+
+.candidate-empty-state p {
+  margin: 7px 0 0;
+}
+
+.candidate-error-state {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-bottom: 18px;
+}
+
+.candidate-error-state .button {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 11px;
+}
+
+.candidate-api-limitation {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 20px;
+  border: 1px solid #e5e9f1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.candidate-limitation-icon {
+  flex-basis: 21px;
+  width: 21px;
+  height: 21px;
+  margin-top: 0;
+  border-color: #8392c6;
+  color: #5c6eae;
+  background: #f1f4ff;
+  font-size: 11px;
+}
+
+.candidate-api-limitation h3 {
+  margin: 0;
+  color: #36415a;
+  font-size: 13px;
+}
+
+.candidate-api-limitation p {
+  margin: 7px 0 0;
+  color: #778196;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
 .brand-link {
   display: inline-flex;
   align-items: center;
@@ -1134,6 +1445,32 @@
     padding-top: 36px;
   }
 
+  .candidate-dashboard-main {
+    width: min(100% - 40px, 1120px);
+    padding-top: 38px;
+  }
+
+  .candidate-welcome {
+    margin-bottom: 36px;
+  }
+
+  .candidate-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .candidate-assessment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .candidate-assessment-card {
+    padding: 18px;
+  }
+
+  .assessment-schedule {
+    grid-template-columns: 1fr;
+  }
+
   .problem-table th,
   .problem-table td {
     padding-right: 14px;
@@ -1198,6 +1535,11 @@
   .problem-content {
     width: min(100% - 32px, 1120px);
     padding-top: 30px;
+  }
+
+  .candidate-dashboard-main {
+    width: min(100% - 32px, 1120px);
+    padding-top: 32px;
   }
 
   .problem-list-heading,
