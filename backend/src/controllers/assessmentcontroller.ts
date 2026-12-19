@@ -2,12 +2,15 @@
 import type { Request, Response } from "express";
 import { Prisma } from "../generated/prisma/client.js";
 import {
+  assessmentPaginationSchema,
   assessmentIdSchema,
   createAssessmentSchema
 } from "../validators/assessmentvalidator.js";
 import {
   createAssessment,
+  getMyAssessments,
   getPublishedAssessments,
+  joinAssessment,
   publishAssessment,
   startAssessment,
   submitAssessment
@@ -211,6 +214,103 @@ export async function startAssessmentController(
 
     console.error("Start assessment error:", error);
 
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
+export async function joinAssessmentController(
+  req: Request,
+  res: Response
+) {
+  const validation = assessmentIdSchema.safeParse(req.params.id);
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid assessment ID"
+    });
+  }
+
+  if (!req.auth) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required"
+    });
+  }
+
+  try {
+    const result = await joinAssessment(validation.data, req.auth.userId);
+    return res.status(result.created ? 201 : 200).json({
+      success: true,
+      message: result.created
+        ? "Assessment joined successfully"
+        : "You have already joined this assessment",
+      participation: result.participation
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "ASSESSMENT_NOT_FOUND") {
+        return res.status(404).json({
+          success: false,
+          message: "Assessment not found"
+        });
+      }
+
+      if (
+        error.message === "ASSESSMENT_NOT_AVAILABLE" ||
+        error.message === "ASSESSMENT_ALREADY_ENDED"
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: error.message === "ASSESSMENT_ALREADY_ENDED"
+            ? "Assessment has ended"
+            : "Assessment is not available"
+        });
+      }
+    }
+
+    console.error("Join assessment error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
+export async function getMyAssessmentsController(
+  req: Request,
+  res: Response
+) {
+  if (!req.auth) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required"
+    });
+  }
+
+  const validation = assessmentPaginationSchema.safeParse(req.query);
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid pagination parameters",
+      errors: validation.error.issues
+    });
+  }
+
+  try {
+    const result = await getMyAssessments(
+      req.auth.userId,
+      validation.data.page,
+      validation.data.limit
+    );
+    return res.status(200).json({
+      success: true,
+      ...result
+    });
+  } catch (error) {
+    console.error("Get my assessments error:", error);
     return res.status(500).json({
       success: false,
       message: "Internal server error"
