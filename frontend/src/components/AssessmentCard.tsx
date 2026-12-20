@@ -1,7 +1,12 @@
 import type { PublishedAssessment } from '../api/assessments'
+import type { ParticipationStatus } from '../api/assessments'
+import { AppLink } from './AppLink'
 
 interface AssessmentCardProps {
   assessment: PublishedAssessment
+  participationStatus?: ParticipationStatus
+  isJoining?: boolean
+  onJoin: (assessmentId: string) => void
 }
 
 type ScheduleState = 'UPCOMING' | 'OPEN' | 'ENDED'
@@ -24,7 +29,12 @@ function formatDate(value: string | null): string {
       }).format(date)
 }
 
-export function AssessmentCard({ assessment }: AssessmentCardProps) {
+export function AssessmentCard({
+  assessment,
+  participationStatus,
+  isJoining = false,
+  onJoin,
+}: AssessmentCardProps) {
   const scheduleState = getScheduleState(assessment)
   const scheduleLabel = {
     UPCOMING: 'Upcoming',
@@ -62,18 +72,46 @@ export function AssessmentCard({ assessment }: AssessmentCardProps) {
         </div>
       </dl>
 
-      <div className="candidate-join-unavailable">
-        <span aria-hidden="true">i</span>
-        <p>Joining is unavailable because the backend does not currently expose a candidate join endpoint.</p>
-      </div>
-      <button
-        className="button button-secondary assessment-join-disabled"
-        type="button"
-        disabled
-        aria-label={`Join ${assessment.title} unavailable`}
-      >
-        Join unavailable
-      </button>
+      {participationStatus && (
+        <p className="assessment-participation-status">
+          Your status: <strong>{participationStatus.replace('_', ' ').toLowerCase()}</strong>
+        </p>
+      )}
+      {!participationStatus ? (
+        <button
+          className="button button-primary assessment-join-disabled"
+          type="button"
+          disabled={isJoining || scheduleState === 'ENDED'}
+          onClick={() => onJoin(assessment.id)}
+        >
+          {isJoining ? 'Joining…' : scheduleState === 'ENDED' ? 'Assessment ended' : 'Join assessment'}
+        </button>
+      ) : participationStatus === 'REGISTERED' && scheduleState === 'OPEN' && assessment.problems.length > 0 ? (
+        <AppLink
+          className="button button-primary assessment-join-disabled"
+          to={`/candidate/assessments/${assessment.id}/problems/${assessment.problems[0]?.problem.id ?? ''}`}
+          aria-disabled={assessment.problems.length === 0}
+        >
+          Open workspace
+        </AppLink>
+      ) : participationStatus === 'IN_PROGRESS' && assessment.problems.length > 0 ? (
+        <AppLink
+          className="button button-primary assessment-join-disabled"
+          to={`/candidate/assessments/${assessment.id}/problems/${assessment.problems[0].problem.id}`}
+        >
+          Continue assessment
+        </AppLink>
+      ) : (
+        <button className="button button-secondary assessment-join-disabled" type="button" disabled>
+          {participationStatus === 'REGISTERED' && scheduleState === 'OPEN'
+            ? 'No problems available'
+            : participationStatus === 'REGISTERED'
+            ? scheduleState === 'UPCOMING' ? 'Opens at scheduled time' : 'Assessment ended'
+            : participationStatus === 'IN_PROGRESS'
+              ? 'No problems available'
+              : participationStatus === 'SUBMITTED' ? 'Assessment submitted' : 'Assessment timed out'}
+        </button>
+      )}
     </article>
   )
 }

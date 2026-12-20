@@ -6,6 +6,7 @@ import { RegisterPage } from './pages/RegisterPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { AdminProblemsPage } from './pages/AdminProblemsPage'
 import { CandidateDashboardPage } from './pages/CandidateDashboardPage'
+import { CandidateWorkspacePage } from './pages/CandidateWorkspacePage'
 import './App.css'
 
 function AppContent() {
@@ -17,6 +18,10 @@ function AppContent() {
     retrySession,
     logout,
   } = useAuth()
+  const workspaceRoute = pathname.match(
+    /^\/candidate\/assessments\/([^/]+)\/problems\/([^/]+)$/,
+  )
+  const isWorkspaceRoute = workspaceRoute !== null
 
   useEffect(() => {
     const updatePath = () => setPathname(window.location.pathname)
@@ -37,7 +42,7 @@ function AppContent() {
     }
 
     if (user?.role === 'CANDIDATE') {
-      if (pathname !== '/candidate') {
+      if (pathname !== '/candidate' && !isWorkspaceRoute) {
         window.history.replaceState({}, '', '/candidate')
       }
       return
@@ -46,7 +51,7 @@ function AppContent() {
     if (pathname !== '/' && pathname !== '/login' && pathname !== '/register') {
       window.history.replaceState({}, '', '/login')
     }
-  }, [pathname, user])
+  }, [pathname, user, isWorkspaceRoute])
 
   if (isLoading) {
     return (
@@ -76,6 +81,15 @@ function AppContent() {
       return <AdminProblemsPage pathname={pathname} />
     }
     if (user.role === 'CANDIDATE') {
+      if (workspaceRoute) {
+        return (
+          <CandidateWorkspacePage
+            key={`${workspaceRoute[1]}:${workspaceRoute[2]}`}
+            assessmentId={workspaceRoute[1]}
+            problemId={workspaceRoute[2]}
+          />
+        )
+      }
       return <CandidateDashboardPage />
     }
     return <DashboardPage />

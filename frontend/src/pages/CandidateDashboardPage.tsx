@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { assessmentsApi } from '../api/assessments'
-import type { PublishedAssessment } from '../api/assessments'
+import type { AssessmentParticipation, ParticipationStatus, PublishedAssessment } from '../api/assessments'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { AssessmentCard } from '../components/AssessmentCard'
+import { AppLink } from '../components/AppLink'
 import { Brand } from '../components/Brand'
 import { FormAlert } from '../components/FormAlert'
 
@@ -15,19 +16,34 @@ function getLoadError(error: unknown): string {
   return 'Published assessments could not be loaded. Please try again.'
 }
 
+function isAssessmentStartAvailable(assessment: PublishedAssessment): boolean {
+  const now = Date.now()
+  return (!assessment.startsAt || new Date(assessment.startsAt).getTime() <= now)
+    && (!assessment.endsAt || new Date(assessment.endsAt).getTime() > now)
+}
+
 export function CandidateDashboardPage() {
   const { user, token, logout } = useAuth()
   const [assessments, setAssessments] = useState<PublishedAssessment[]>([])
+  const [participations, setParticipations] = useState<AssessmentParticipation[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryCount, setRetryCount] = useState(0)
+  const [joiningId, setJoiningId] = useState<string | null>(null)
+  const [localStatuses, setLocalStatuses] = useState<Record<string, ParticipationStatus>>({})
 
   useEffect(() => {
     if (!token) return
     let active = true
-    void assessmentsApi.listPublished(token)
-      .then((items) => {
-        if (active) setAssessments(items)
+    void Promise.all([
+      assessmentsApi.listPublished(token),
+      assessmentsApi.listMine(token),
+    ])
+      .then(([items, joined]) => {
+        if (!active) return
+        setAssessments(items)
+        setParticipations(joined)
+        setLocalStatuses(Object.fromEntries(joined.map(({ assessmentId, status }) => [assessmentId, status])))
       })
       .catch((cause: unknown) => {
         if (active) setError(getLoadError(cause))
@@ -37,6 +53,25 @@ export function CandidateDashboardPage() {
       })
     return () => { active = false }
   }, [token, retryCount])
+
+  const statusByAssessment = useMemo(() => ({
+    ...Object.fromEntries(participations.map(({ assessmentId, status }) => [assessmentId, status])),
+    ...localStatuses,
+  }), [localStatuses, participations])
+
+  async function joinAssessment(assessmentId: string) {
+    if (!token || joiningId) return
+    setJoiningId(assessmentId)
+    setError(null)
+    try {
+      const participation = await assessmentsApi.join(assessmentId, token)
+      setLocalStatuses((current) => ({ ...current, [assessmentId]: participation.status }))
+    } catch (cause) {
+      setError(getLoadError(cause))
+    } finally {
+      setJoiningId(null)
+    }
+  }
 
   if (user?.role !== 'CANDIDATE') {
     return (
@@ -108,7 +143,13 @@ export function CandidateDashboardPage() {
           ) : !error && (
             <div className="candidate-assessment-grid">
               {assessments.map((assessment) => (
-                <AssessmentCard key={assessment.id} assessment={assessment} />
+                <AssessmentCard
+                  key={assessment.id}
+                  assessment={assessment}
+                  participationStatus={statusByAssessment[assessment.id]}
+                  isJoining={joiningId === assessment.id}
+                  onJoin={(assessmentId) => void joinAssessment(assessmentId)}
+                />
               ))}
             </div>
           )}
@@ -119,20 +160,59 @@ export function CandidateDashboardPage() {
             <div>
               <div className="eyebrow">Your activity</div>
               <h2 id="my-assessments-heading">My assessments</h2>
-              <p>Joined assessments and participation status will appear here.</p>
+              <p>Your current participation status and assessment access.</p>
             </div>
           </div>
-          <div className="candidate-api-limitation">
-            <span className="candidate-limitation-icon" aria-hidden="true">i</span>
-            <div>
-              <h3>Participation data is not available yet</h3>
-              <p>
-                The backend has no candidate-specific participation listing or join route. Because of that,
-                this dashboard cannot determine whether you are REGISTERED, IN_PROGRESS, SUBMITTED, or TIMED_OUT.
-                It will not start, submit, or end an assessment automatically.
-              </p>
+          {isLoading ? (
+            <div className="candidate-state" aria-live="polite">
+              <div className="spinner" aria-hidden="true" />
+              <p>Loading your participation…</p>
             </div>
-          </div>
+          ) : assessments.filter(({ id }) => statusByAssessment[id]).length === 0 ? (
+            <div className="candidate-empty-state">
+              <h3>No joined assessments</h3>
+              <p>Join a published assessment to see it here.</p>
+            </div>
+          ) : (
+            <div className="candidate-my-assessment-list">
+              {assessments
+                .filter(({ id }) => statusByAssessment[id])
+                .map((assessment) => {
+                  const status = statusByAssessment[assessment.id]
+                  if (!status) return null
+                  const scheduleAllowsStart = isAssessmentStartAvailable(assessment)
+                  const firstProblemId = assessment.problems[0]?.problem.id
+                  const canOpen = Boolean(firstProblemId)
+                    && (status === 'IN_PROGRESS' || (status === 'REGISTERED' && scheduleAllowsStart))
+
+                  return (
+                    <article className="candidate-my-assessment-row" key={`joined-${assessment.id}`}>
+                      <div>
+                        <h3>{assessment.title}</h3>
+                        <p>{assessment.problems.length} {assessment.problems.length === 1 ? 'problem' : 'problems'}</p>
+                      </div>
+                      <span className="assessment-status-badge assessment-status-published">
+                        {status.replace('_', ' ').toLowerCase()}
+                      </span>
+                      {canOpen && firstProblemId ? (
+                        <AppLink
+                          className="button button-secondary"
+                          to={`/candidate/assessments/${assessment.id}/problems/${firstProblemId}`}
+                        >
+                          {status === 'IN_PROGRESS' ? 'Continue' : 'Start'}
+                        </AppLink>
+                      ) : (
+                        <span className="candidate-my-assessment-note">
+                          {status === 'REGISTERED'
+                            ? scheduleAllowsStart ? 'No problems available' : 'Not currently available'
+                            : status === 'SUBMITTED' ? 'Submitted' : 'Timed out'}
+                        </span>
+                      )}
+                    </article>
+                  )
+                })}
+            </div>
+          )}
         </section>
       </section>
     </main>
