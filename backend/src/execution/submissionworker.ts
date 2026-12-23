@@ -18,7 +18,6 @@ export const submissionWorker = new Worker(
 
     console.log(`Processing submission: ${submissionId}`);
 
-    // 1. Retrieve submission and its problem/test cases
     const submission = await prisma.submission.findUnique({
       where: {
         id: submissionId
@@ -40,69 +39,111 @@ export const submissionWorker = new Worker(
       throw new Error(`Submission not found: ${submissionId}`);
     }
 
-    // 2. Mark submission as RUNNING
-    await prisma.submission.update({
+    if (submission.status === "COMPLETED" || submission.status === "FAILED") {
+      return submission;
+    }
+
+    const claimed = await prisma.submission.updateMany({
       where: {
-        id: submissionId
+        id: submissionId,
+        status: "QUEUED"
       },
       data: {
         status: "RUNNING"
       }
     });
 
-    // 3. Select the language executor
-    const executor = getExecutor(
-      submission.language as SupportedLanguage
-    );
+    if (claimed.count !== 1) {
+      const currentSubmission = await prisma.submission.findUnique({
+        where: { id: submissionId },
+        select: { status: true }
+      });
 
-    // 4. Prepare execution input
-    const executionResult = await executor.execute({
-      sourceCode: submission.sourceCode,
-
-      testCases: submission.problem.testCases.map((testCase) => ({
-        testCaseId: testCase.id,
-        input: testCase.input
-      })),
-
-      timeLimitMs: submission.problem.timeLimitMs,
-      memoryLimitMb: submission.problem.memoryLimitMb
-    });
-
-    // 5. Prepare expected outputs separately
-    const expectedTestCases = submission.problem.testCases.map(
-      (testCase) => ({
-        testCaseId: testCase.id,
-        expectedOutput: testCase.expectedOutput
-      })
-    );
-
-    // 6. Evaluate execution results
-    const evaluation = evaluateExecution(
-      executionResult,
-      expectedTestCases
-    );
-
-    // 7. Save final result in PostgreSQL
-    await prisma.submission.update({
-      where: {
-        id: submissionId
-      },
-      data: {
-        status: "COMPLETED",
-        verdict: evaluation.verdict,
-        executionTimeMs: evaluation.executionTimeMs,
-        memoryUsedMb: evaluation.memoryUsedMb,
-        stdout: evaluation.stdout,
-        stderr: evaluation.stderr,
-        errorMessage: evaluation.errorMessage
+      if (
+        currentSubmission?.status === "COMPLETED" ||
+        currentSubmission?.status === "FAILED"
+      ) {
+        return currentSubmission;
       }
-    });
 
-    console.log(
-      `Submission ${submissionId}: ${evaluation.verdict}`
-    );
+      throw new Error("Submission is already being processed");
+    }
 
-    return evaluation;
+    try {
+      const executor = getExecutor(
+        submission.language as SupportedLanguage
+      );
+
+      const executionResult = await executor.execute({
+        sourceCode: submission.sourceCode,
+        testCases: submission.problem.testCases.map((testCase) => ({
+          testCaseId: testCase.id,
+          input: testCase.input
+        })),
+        timeLimitMs: submission.problem.timeLimitMs,
+        memoryLimitMb: submission.problem.memoryLimitMb
+      });
+
+      const expectedTestCases = submission.problem.testCases.map(
+        (testCase) => ({
+          testCaseId: testCase.id,
+          expectedOutput: testCase.expectedOutput
+        })
+      );
+
+      const evaluation = evaluateExecution(
+        executionResult,
+        expectedTestCases
+      );
+
+      const completed = await prisma.submission.updateMany({
+        where: {
+          id: submissionId,
+          status: "RUNNING"
+        },
+        data: {
+          status: "COMPLETED",
+          verdict: evaluation.verdict,
+          executionTimeMs: evaluation.executionTimeMs,
+          memoryUsedMb: evaluation.memoryUsedMb,
+          stdout: evaluation.stdout,
+          stderr: evaluation.stderr,
+          errorMessage: evaluation.errorMessage
+        }
+      });
+
+      if (completed.count !== 1) {
+        const currentSubmission = await prisma.submission.findUnique({
+          where: { id: submissionId },
+          select: { status: true }
+        });
+
+        if (
+          currentSubmission?.status !== "COMPLETED" &&
+          currentSubmission?.status !== "FAILED"
+        ) {
+          throw new Error("Submission result could not be saved");
+        }
+      }
+
+      console.log(
+        `Submission ${submissionId}: ${evaluation.verdict}`
+      );
+
+      return evaluation;
+    } catch (error) {
+      await prisma.submission.updateMany({
+        where: {
+          id: submissionId,
+          status: "RUNNING"
+        },
+        data: {
+          status: "QUEUED"
+        }
+      });
+
+      throw error;
+    }
   },
 
   {
@@ -128,7 +169,7 @@ submissionWorker.on("failed", async (job, error) => {
       where: {
         id: job.data.submissionId,
         status: {
-          not: "COMPLETED"
+          in: ["QUEUED", "RUNNING"]
         }
       },
       data: {

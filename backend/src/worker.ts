@@ -1,4 +1,4 @@
-import { submissionWorker } from "./workers/submissionworker.js";
+import { submissionWorker } from "./execution/submissionworker.js";
 import { redis } from "./config/redis.js";
 import { prisma } from "./config/prisma.js";
 
