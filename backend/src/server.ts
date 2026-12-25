@@ -70,6 +70,12 @@ async function startServer() {
     await prisma.$connect();
     console.log("Connected to database");
 
+    // Optional single-service mode for free-tier hosts (e.g. Render Free Web Service).
+    if (process.env.RUN_WORKER_IN_API === "true") {
+      await import("./worker.js");
+      console.log("Embedded BullMQ workers started inside API process");
+    }
+
     const app = createApp();
     const server = app.listen(PORT, () => {
       console.log(`CloudJudge API running on port ${PORT}`);
