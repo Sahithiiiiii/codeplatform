@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import Editor from '@monaco-editor/react'
 import { assessmentsApi } from '../api/assessments'
 import type {
   ParticipationStatus,
@@ -11,17 +12,31 @@ import type {
   SubmissionLanguage,
   SubmissionStatusResult,
 } from '../api/submissions'
+import { runsApi } from '../api/runs'
+import type { CustomRunRecord } from '../api/runs'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { AppLink } from '../components/AppLink'
 import { Brand } from '../components/Brand'
 import { FormAlert } from '../components/FormAlert'
 
-const languages: Array<{ value: SubmissionLanguage; label: string }> = [
-  { value: 'PYTHON', label: 'Python' },
-  { value: 'JAVA', label: 'Java' },
-  { value: 'CPP', label: 'C++' },
+const languages: Array<{ value: SubmissionLanguage; label: string; monacoLanguage: string }> = [
+  { value: 'PYTHON', label: 'Python', monacoLanguage: 'python' },
+  { value: 'JAVA', label: 'Java', monacoLanguage: 'java' },
+  { value: 'CPP', label: 'C++', monacoLanguage: 'cpp' },
 ]
+
+const editorOptions = {
+  automaticLayout: true,
+  fontSize: 14,
+  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  lineNumbers: 'on' as const,
+  minimap: { enabled: true },
+  padding: { top: 16, bottom: 16 },
+  scrollBeyondLastLine: false,
+  tabSize: 4,
+  wordWrap: 'on' as const,
+}
 
 const starterTemplates: Record<SubmissionLanguage, string> = {
   PYTHON: 'import sys\n\n\ndef main():\n    data = sys.stdin.read().strip()\n    # Write your solution here\n    print(data)\n\n\nif __name__ == "__main__":\n    main()\n',
@@ -29,26 +44,65 @@ const starterTemplates: Record<SubmissionLanguage, string> = {
   CPP: '#include <iostream>\n#include <string>\n\nint main() {\n    std::string input;\n    std::getline(std::cin, input);\n    // Write your solution here\n    std::cout << input << std::endl;\n    return 0;\n}\n',
 }
 
-function workspaceCodeKey(assessmentId: string, problemId: string, language: SubmissionLanguage) {
-  return `cloudjudge.workspace.${assessmentId}.${problemId}.${language}`
+function workspaceCodeKey(
+  userId: string,
+  assessmentId: string,
+  problemId: string,
+  language: SubmissionLanguage,
+) {
+  return `cloudjudge.workspace.${userId}.${assessmentId}.${problemId}.${language}`
 }
 
-function workspaceLanguageKey(assessmentId: string) {
-  return `cloudjudge.workspace.${assessmentId}.language`
+function workspaceLanguageKey(userId: string, assessmentId: string) {
+  return `cloudjudge.workspace.${userId}.${assessmentId}.language`
 }
 
 function isSubmissionLanguage(value: string | null): value is SubmissionLanguage {
   return value === 'PYTHON' || value === 'JAVA' || value === 'CPP'
 }
 
-function loadSavedCode(assessmentId: string, problemId: string, language: SubmissionLanguage): string {
-  return window.localStorage.getItem(workspaceCodeKey(assessmentId, problemId, language))
+function loadSavedCode(
+  userId: string,
+  assessmentId: string,
+  problemId: string,
+  language: SubmissionLanguage,
+): string {
+  return window.localStorage.getItem(workspaceCodeKey(userId, assessmentId, problemId, language))
     ?? starterTemplates[language]
 }
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message
   return 'The workspace could not be loaded. Please try again.'
+}
+
+const MAX_CUSTOM_RUN_BYTES = 50_000
+const utf8Encoder = new TextEncoder()
+
+function getByteLength(value: string): number {
+  return utf8Encoder.encode(value).byteLength
+}
+
+function getRunStatusLabel(run: CustomRunRecord): string {
+  if (run.status !== 'COMPLETED' || !run.result) return run.status
+  if (run.result.compilationTimedOut) return 'Compilation timed out'
+  if (run.result.compilationError !== null) return 'Compilation error'
+  if (run.result.outputLimitExceeded) return 'Output limit exceeded'
+  if (run.result.timedOut) return 'Time limit exceeded'
+  if (run.result.exitCode !== 0) return 'Runtime error'
+  return 'Completed'
+}
+
+function isRunError(run: CustomRunRecord): boolean {
+  if (run.status === 'FAILED') return true
+  if (run.status !== 'COMPLETED' || !run.result) return false
+  return (
+    run.result.compilationTimedOut
+    || run.result.compilationError !== null
+    || run.result.outputLimitExceeded
+    || run.result.timedOut
+    || run.result.exitCode !== 0
+  )
 }
 
 function formatDeadline(value: string | null): string {
@@ -84,9 +138,16 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
   const [submissionError, setSubmissionError] = useState<string | null>(null)
   const [pollingError, setPollingError] = useState<string | null>(null)
   const [pollRetry, setPollRetry] = useState(0)
+  const [isRunning, setIsRunning] = useState(false)
+  const [customRunId, setCustomRunId] = useState<string | null>(null)
+  const [customRun, setCustomRun] = useState<CustomRunRecord | null>(null)
+  const [customRunError, setCustomRunError] = useState<string | null>(null)
+  const [customRunPollError, setCustomRunPollError] = useState<string | null>(null)
+  const [customRunPollRetry, setCustomRunPollRetry] = useState(0)
 
   useEffect(() => {
     if (!token || user?.role !== 'CANDIDATE') return
+    const userId = user.id
     let active = true
 
     void Promise.all([
@@ -128,10 +189,10 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
         if (!active) return
         let savedLanguage: SubmissionLanguage = 'PYTHON'
         try {
-          const storedLanguage = window.localStorage.getItem(workspaceLanguageKey(assessmentId))
+          const storedLanguage = window.localStorage.getItem(workspaceLanguageKey(userId, assessmentId))
           if (isSubmissionLanguage(storedLanguage)) savedLanguage = storedLanguage
           setLanguage(savedLanguage)
-          setSourceCode(loadSavedCode(assessmentId, problemId, savedLanguage))
+          setSourceCode(loadSavedCode(userId, assessmentId, problemId, savedLanguage))
           setPersistenceError(null)
         } catch (error) {
           setLanguage('PYTHON')
@@ -151,7 +212,7 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
       })
 
     return () => { active = false }
-  }, [assessmentId, problemId, token, user?.role])
+  }, [assessmentId, problemId, token, user?.id, user?.role])
 
   useEffect(() => {
     const initialTimer = window.setTimeout(() => setClockNow(Date.now()), 0)
@@ -170,6 +231,7 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
     const activeToken = token
     let active = true
     let timer: number | undefined
+    let attempt = 0
 
     async function poll() {
       try {
@@ -178,7 +240,9 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
         setSubmission(result)
         setPollingError(null)
         if (result.status !== 'COMPLETED' && result.status !== 'FAILED') {
-          timer = window.setTimeout(() => { void poll() }, 1500)
+          attempt += 1
+          const delay = Math.min(1200 + attempt * 300, 3000)
+          timer = window.setTimeout(() => { void poll() }, delay)
         }
       } catch (error) {
         if (active) setPollingError(getErrorMessage(error))
@@ -191,6 +255,46 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
       if (timer !== undefined) window.clearTimeout(timer)
     }
   }, [pollRetry, submission, submissionId, token])
+
+  useEffect(() => {
+    if (!customRunId || !token || !customRun || customRun.status === 'COMPLETED' || customRun.status === 'FAILED') {
+      return
+    }
+    const activeRunId = customRunId
+    const activeToken = token
+    let active = true
+    let timer: number | undefined
+    let attempt = 0
+
+    async function poll() {
+      try {
+        const result = await runsApi.get(activeRunId, activeToken)
+        if (!active) return
+        setCustomRun(result)
+        setCustomRunPollError(null)
+        if (result.status !== 'COMPLETED' && result.status !== 'FAILED') {
+          attempt += 1
+          const delay = Math.min(1000 + attempt * 250, 2500)
+          timer = window.setTimeout(() => { void poll() }, delay)
+        }
+      } catch (error) {
+        if (!active) return
+        if (error instanceof ApiError && error.status === 404) {
+          setCustomRunError('This custom run result has expired or is no longer available.')
+          setCustomRun(null)
+          setCustomRunId(null)
+          return
+        }
+        setCustomRunPollError(getErrorMessage(error))
+      }
+    }
+
+    timer = window.setTimeout(() => { void poll() }, 1000)
+    return () => {
+      active = false
+      if (timer !== undefined) window.clearTimeout(timer)
+    }
+  }, [customRun, customRunId, customRunPollRetry, token])
 
   const selectedAssessmentProblem = useMemo(
     () => assessment?.problems.find((item) => item.problem.id === problemId) ?? null,
@@ -206,6 +310,9 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
   const submissionPending = Boolean(
     submissionId && (!submission || (submission.status !== 'COMPLETED' && submission.status !== 'FAILED')),
   )
+  const customRunPending = Boolean(
+    customRunId && (!customRun || (customRun.status !== 'COMPLETED' && customRun.status !== 'FAILED')),
+  )
 
   function navigateToProblem(nextProblemId: string) {
     const path = `/candidate/assessments/${assessmentId}/problems/${nextProblemId}`
@@ -215,16 +322,16 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
 
   function changeLanguage(nextLanguage: SubmissionLanguage) {
     setLanguage(nextLanguage)
-    if (!assessment) return
+    if (!assessment || !user) return
     try {
-      setSourceCode(loadSavedCode(assessmentId, problemId, nextLanguage))
+      setSourceCode(loadSavedCode(user.id, assessmentId, problemId, nextLanguage))
       setPersistenceError(null)
     } catch (error) {
       setSourceCode(starterTemplates[nextLanguage])
       setPersistenceError(`Local code could not be restored: ${getErrorMessage(error)}`)
     }
     try {
-      window.localStorage.setItem(workspaceLanguageKey(assessmentId), nextLanguage)
+      window.localStorage.setItem(workspaceLanguageKey(user.id, assessmentId), nextLanguage)
     } catch (error) {
       setPersistenceError(`Selected language could not be saved locally: ${getErrorMessage(error)}`)
     }
@@ -232,10 +339,10 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
 
   function updateSourceCode(nextCode: string) {
     setSourceCode(nextCode)
-    if (!assessment) return
+    if (!assessment || !user) return
     try {
       window.localStorage.setItem(
-        workspaceCodeKey(assessmentId, problemId, language),
+        workspaceCodeKey(user.id, assessmentId, problemId, language),
         nextCode,
       )
       setPersistenceError(null)
@@ -255,6 +362,47 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
       setStartError(getErrorMessage(error))
     } finally {
       setIsStarting(false)
+    }
+  }
+
+  async function runCustomInput() {
+    if (!token || !canWork || isRunning || customRunPending) return
+    if (sourceCode.trim().length === 0) {
+      setCustomRunError('Write some code before running a custom input.')
+      return
+    }
+    if (getByteLength(sourceCode) > MAX_CUSTOM_RUN_BYTES) {
+      setCustomRunError('Source code exceeds the 50,000-byte custom-run limit.')
+      return
+    }
+    if (getByteLength(customInput) > MAX_CUSTOM_RUN_BYTES) {
+      setCustomRunError('Custom input exceeds the 50,000-byte limit.')
+      return
+    }
+    setIsRunning(true)
+    setCustomRunError(null)
+    setCustomRunPollError(null)
+    setCustomRun(null)
+    setCustomRunId(null)
+    try {
+      const created = await runsApi.create({
+        language,
+        sourceCode,
+        stdin: customInput,
+      }, token)
+      setCustomRunId(created.id)
+      setCustomRun({
+        id: created.id,
+        language,
+        status: created.status,
+        createdAt: new Date().toISOString(),
+        result: null,
+        errorMessage: null,
+      })
+    } catch (error) {
+      setCustomRunError(error instanceof ApiError ? error.message : getErrorMessage(error))
+    } finally {
+      setIsRunning(false)
     }
   }
 
@@ -372,16 +520,19 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
               </select>
             </label>
           </div>
-          <textarea
-            className="workspace-code-editor"
-            aria-label={`${languages.find((item) => item.value === language)?.label} source code`}
-            value={sourceCode}
-            onChange={(event) => updateSourceCode(event.target.value)}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            disabled={!canWork}
-          />
+          <div className={`workspace-monaco-container ${!canWork ? 'is-read-only' : ''}`}>
+            <Editor
+              height="100%"
+              width="100%"
+              theme="vs-dark"
+              language={languages.find((item) => item.value === language)?.monacoLanguage}
+              path={`cloudjudge://${user.id}/${assessmentId}/${problemId}.${language.toLowerCase()}`}
+              value={sourceCode}
+              onChange={(value) => updateSourceCode(value ?? '')}
+              options={{ ...editorOptions, ariaLabel: 'Solution source code', readOnly: !canWork }}
+              loading={<div className="workspace-editor-loading" role="status">Loading code editor…</div>}
+            />
+          </div>
           {persistenceError && <p className="workspace-persistence-warning" role="status">{persistenceError}</p>}
           <div className="workspace-editor-footer">
             <span>Saved locally · never submitted automatically</span>
@@ -403,20 +554,80 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
                 <span className="eyebrow">Try your code</span>
                 <h2>Custom input</h2>
               </div>
-              <button className="button button-secondary workspace-run-button" type="button" disabled>
-                Run code
+              <button
+                className="button button-secondary workspace-run-button"
+                type="button"
+                disabled={!canWork || isRunning || customRunPending}
+                onClick={() => void runCustomInput()}
+              >
+                {isRunning ? 'Starting…' : customRunPending ? 'Running…' : 'Run code'}
               </button>
             </div>
             <textarea
               className="workspace-input-area"
               value={customInput}
               onChange={(event) => setCustomInput(event.target.value)}
-              placeholder="Enter input for a local run…"
+              placeholder="Enter custom stdin to test your code…"
               aria-label="Custom input"
               spellCheck={false}
               disabled={!canWork}
             />
-            <p className="workspace-run-note">Custom-input execution is not available yet. This input is not sent to the submission runner.</p>
+            <p className="workspace-run-note">Runs in an isolated sandbox without creating a submission or changing your score.</p>
+            {customRunError && <FormAlert message={customRunError} />}
+            {customRunPollError && (
+              <div className="workspace-poll-error">
+                <p>{customRunPollError}</p>
+                <button className="text-button" type="button" onClick={() => {
+                  setCustomRunPollError(null)
+                  setCustomRunPollRetry((count) => count + 1)
+                }}>Retry status check</button>
+              </div>
+            )}
+            {customRun && (
+              <div className="workspace-run-output" aria-live="polite">
+                <div className="workspace-run-output-header">
+                  <span className={`workspace-run-badge ${isRunError(customRun) ? 'is-error' : customRun.status === 'COMPLETED' ? 'is-ok' : 'is-pending'}`}>
+                    {getRunStatusLabel(customRun)}
+                  </span>
+                  {customRun.result && (
+                    <span className="workspace-run-metrics">
+                      {customRun.result.executionTimeMs !== null ? `${customRun.result.executionTimeMs} ms` : '—'}
+                      {customRun.result.exitCode !== null ? ` · exit ${customRun.result.exitCode}` : ''}
+                    </span>
+                  )}
+                </div>
+                {(customRun.status === 'QUEUED' || customRun.status === 'RUNNING') && (
+                  <p className="workspace-queued-message">
+                    {customRun.status === 'QUEUED' ? 'Your custom run is queued…' : 'Executing your code…'}
+                  </p>
+                )}
+                {customRun.status === 'FAILED' && (
+                  <p className="workspace-safe-error">{customRun.errorMessage ?? 'Custom run failed.'}</p>
+                )}
+                {customRun.status === 'COMPLETED' && customRun.result && (
+                  <>
+                    {customRun.result.outputLimitExceeded && (
+                      <p className="workspace-safe-error">Output limit exceeded (1 MB combined limit). Output may be truncated.</p>
+                    )}
+                    {customRun.result.stdout && (
+                      <div className="workspace-output-block">
+                        <span>stdout</span>
+                        <pre>{customRun.result.stdout}</pre>
+                      </div>
+                    )}
+                    {customRun.result.stderr && (
+                      <div className="workspace-output-block is-stderr">
+                        <span>{customRun.result.compilationError !== null ? 'compiler output' : 'stderr'}</span>
+                        <pre>{customRun.result.stderr}</pre>
+                      </div>
+                    )}
+                    {!customRun.result.stdout && !customRun.result.stderr && !customRun.result.outputLimitExceeded && (
+                      <p className="workspace-run-note">Program produced no output.</p>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
           </div>
           <div className="workspace-results">
             <div className="workspace-bottom-heading">

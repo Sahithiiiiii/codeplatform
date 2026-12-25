@@ -70,6 +70,22 @@ export function evaluateExecution(
     };
   }
 
+  if (result.outputLimitExceeded) {
+    return {
+      ...baseResult,
+      verdict: "RUNTIME_ERROR",
+      errorMessage: "Output limit exceeded"
+    };
+  }
+
+  if (expectedTestCases.length === 0) {
+    return {
+      ...baseResult,
+      verdict: "INTERNAL_ERROR",
+      errorMessage: "No test cases configured for this problem"
+    };
+  }
+
   if (
     result.testCaseResults.length !== expectedTestCases.length
   ) {
@@ -103,6 +119,14 @@ export function evaluateExecution(
         ...baseResult,
         verdict: "TIME_LIMIT_EXCEEDED",
         errorMessage: "Execution time limit exceeded"
+      };
+    }
+
+    if (actual.outputLimitExceeded) {
+      return {
+        ...baseResult,
+        verdict: "RUNTIME_ERROR",
+        errorMessage: "Output limit exceeded"
       };
     }
 

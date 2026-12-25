@@ -55,6 +55,7 @@ export class JavaExecutor implements CodeExecutor {
         return {
           compilationError: null,
           compilationTimedOut: true,
+          outputLimitExceeded: compilation.outputLimitExceeded,
           testCaseResults: []
         };
       }
@@ -66,6 +67,7 @@ export class JavaExecutor implements CodeExecutor {
             compilation.stderr
           ),
           compilationTimedOut: false,
+          outputLimitExceeded: compilation.outputLimitExceeded,
           testCaseResults: []
         };
       }
@@ -111,7 +113,8 @@ export class JavaExecutor implements CodeExecutor {
             exitCode: result.exitCode,
             executionTimeMs: result.executionTimeMs,
             memoryUsedMb: null,
-            timedOut: result.timedOut
+            timedOut: result.timedOut,
+            outputLimitExceeded: result.outputLimitExceeded
           });
         } finally {
           await rm(testWorkspace, {
@@ -124,6 +127,9 @@ export class JavaExecutor implements CodeExecutor {
       return {
         compilationError: null,
         compilationTimedOut: false,
+        outputLimitExceeded:
+          compilation.outputLimitExceeded ||
+          testCaseResults.some((result) => result.outputLimitExceeded),
         testCaseResults
       };
     } finally {

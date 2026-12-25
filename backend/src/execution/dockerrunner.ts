@@ -21,9 +21,54 @@ export interface DockerRunResult {
   exitCode: number | null;
   executionTimeMs: number;
   timedOut: boolean;
+  outputLimitExceeded: boolean;
 }
 
-const MAX_OUTPUT_BYTES = 1024 * 1024;
+export const MAX_OUTPUT_BYTES = 1024 * 1024;
+
+export interface DockerOutputCapture {
+  stdout: string;
+  stderr: string;
+  outputBytes: number;
+  outputLimitExceeded: boolean;
+}
+
+export function createDockerOutputCapture(): DockerOutputCapture {
+  return {
+    stdout: "",
+    stderr: "",
+    outputBytes: 0,
+    outputLimitExceeded: false
+  };
+}
+
+export function appendDockerOutput(
+  capture: DockerOutputCapture,
+  stream: "stdout" | "stderr",
+  chunk: Buffer
+): boolean {
+  capture.outputBytes += chunk.byteLength;
+
+  if (capture.outputBytes > MAX_OUTPUT_BYTES) {
+    capture.outputLimitExceeded = true;
+    return true;
+  }
+
+  capture[stream] += chunk.toString();
+  return false;
+}
+
+export function getDockerOutput(
+  capture: DockerOutputCapture
+): Pick<DockerRunResult, "stdout" | "stderr" | "outputLimitExceeded"> {
+  return {
+    stdout: capture.stdout,
+    stderr: capture.outputLimitExceeded
+      ? `${capture.stderr}\nOutput limit exceeded`
+      : capture.stderr,
+    outputLimitExceeded: capture.outputLimitExceeded
+  };
+}
 
 export function runInDocker(
   input: DockerRunInput
@@ -41,11 +86,8 @@ export function runInDocker(
     const containerName = `cloudjudge-${randomUUID()}`;
     const startTime = Date.now();
 
-    let stdout = "";
-    let stderr = "";
-    let outputBytes = 0;
+    const output = createDockerOutputCapture();
     let timedOut = false;
-    let outputLimitExceeded = false;
     let killRequested = false;
 
     const args = [
@@ -106,33 +148,15 @@ export function runInDocker(
     }, input.timeLimitMs);
 
     process.stdout.on("data", (chunk: Buffer) => {
-      const text = chunk.toString();
-      const size = Buffer.byteLength(text);
-
-      outputBytes += size;
-
-      if (outputBytes > MAX_OUTPUT_BYTES) {
-        outputLimitExceeded = true;
+      if (appendDockerOutput(output, "stdout", chunk)) {
         killContainer();
-        return;
       }
-
-      stdout += text;
     });
 
     process.stderr.on("data", (chunk: Buffer) => {
-      const text = chunk.toString();
-      const size = Buffer.byteLength(text);
-
-      outputBytes += size;
-
-      if (outputBytes > MAX_OUTPUT_BYTES) {
-        outputLimitExceeded = true;
+      if (appendDockerOutput(output, "stderr", chunk)) {
         killContainer();
-        return;
       }
-
-      stderr += text;
     });
 
     process.on("error", (error) => {
@@ -143,13 +167,8 @@ export function runInDocker(
     process.on("close", (exitCode) => {
       clearTimeout(timer);
 
-      if (outputLimitExceeded) {
-        stderr += "\nOutput limit exceeded";
-      }
-
       resolve({
-        stdout,
-        stderr,
+        ...getDockerOutput(output),
         exitCode,
         executionTimeMs: Date.now() - startTime,
         timedOut

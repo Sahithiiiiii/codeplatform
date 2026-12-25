@@ -49,7 +49,8 @@ export class PythonExecutor implements CodeExecutor {
           exitCode: result.exitCode,
           executionTimeMs: result.executionTimeMs,
           memoryUsedMb: null,
-          timedOut: result.timedOut
+          timedOut: result.timedOut,
+          outputLimitExceeded: result.outputLimitExceeded
         });
       } finally {
         await rm(workspace, {
@@ -62,6 +63,9 @@ export class PythonExecutor implements CodeExecutor {
     return {
       compilationError: null,
       compilationTimedOut: false,
+      outputLimitExceeded: testCaseResults.some(
+        (result) => result.outputLimitExceeded
+      ),
       testCaseResults
     };
   }

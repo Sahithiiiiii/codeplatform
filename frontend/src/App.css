@@ -1937,25 +1937,25 @@
   font-size: 10px;
 }
 
-.workspace-code-editor {
+.workspace-monaco-container {
   width: 100%;
   min-height: 0;
   flex: 1;
-  resize: none;
-  padding: 22px 24px;
-  border: 0;
-  outline: none;
-  color: #dce4f2;
-  background: #111827;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  line-height: 1.75;
-  tab-size: 4;
-  white-space: pre;
+  overflow: hidden;
 }
 
-.workspace-code-editor:disabled {
+.workspace-monaco-container.is-read-only {
   opacity: 0.68;
+}
+
+.workspace-editor-loading {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: #9aa5b8;
+  background: #111827;
+  font-size: 11px;
 }
 
 .workspace-persistence-warning {
@@ -2039,8 +2039,93 @@
 
 .workspace-run-button {
   min-height: 30px;
-  color: #8790a0;
-  background: #f4f5f8;
+  color: #364a85;
+  background: #f0f3fc;
+}
+
+.workspace-run-button:hover:not(:disabled) {
+  background: #e4eaf9;
+}
+
+.workspace-run-output {
+  margin-top: 10px;
+  padding: 10px 11px;
+  border: 1px solid #e1e5ec;
+  border-radius: 7px;
+  background: #fbfcfe;
+}
+
+.workspace-run-output-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.workspace-run-badge {
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.workspace-run-badge.is-ok {
+  color: #16805a;
+  background: #eaf8f1;
+}
+
+.workspace-run-badge.is-error {
+  color: #a44848;
+  background: #fff0ef;
+}
+
+.workspace-run-badge.is-pending {
+  color: #5b6a9a;
+  background: #edf0fa;
+}
+
+.workspace-run-metrics {
+  color: #7c8698;
+  font-size: 9px;
+}
+
+.workspace-output-block {
+  margin-top: 6px;
+}
+
+.workspace-output-block span {
+  display: block;
+  margin-bottom: 3px;
+  color: #7c8698;
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.workspace-output-block pre {
+  margin: 0;
+  padding: 7px 9px;
+  max-height: 120px;
+  overflow: auto;
+  border: 1px solid #e6eaf1;
+  border-radius: 5px;
+  color: #2f3b54;
+  background: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.workspace-output-block.is-stderr pre {
+  border-color: #f0d7d7;
+  color: #8f3333;
+  background: #fff7f7;
 }
 
 .workspace-input-area {
@@ -2274,10 +2359,8 @@
     min-height: 490px;
   }
 
-  .workspace-code-editor {
+  .workspace-monaco-container {
     min-height: 350px;
-    padding: 17px;
-    font-size: 11px;
   }
 
   .workspace-bottom-panel {

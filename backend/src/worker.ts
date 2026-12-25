@@ -1,4 +1,5 @@
 import { submissionWorker } from "./execution/submissionworker.js";
+import { customRunWorker } from "./execution/customrunworker.js";
 import { redis } from "./config/redis.js";
 import { prisma } from "./config/prisma.js";
 
@@ -8,8 +9,16 @@ submissionWorker.on("ready", () => {
   console.log("Worker connected to Redis and ready for jobs");
 });
 
+customRunWorker.on("ready", () => {
+  console.log("Custom-run worker connected to Redis and ready for jobs");
+});
+
 submissionWorker.on("error", (error) => {
   console.error("Worker error:", error);
+});
+
+customRunWorker.on("error", (error) => {
+  console.error("Custom-run worker error:", error);
 });
 
 let shuttingDown = false;
@@ -22,6 +31,7 @@ async function shutdown() {
 
   try {
     await submissionWorker.close();
+    await customRunWorker.close();
     await redis.quit();
     await prisma.$disconnect();
 

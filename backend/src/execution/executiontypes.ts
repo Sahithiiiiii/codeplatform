@@ -20,10 +20,12 @@ export interface TestCaseExecutionResult {
   executionTimeMs: number;
   memoryUsedMb: number | null;
   timedOut: boolean;
+  outputLimitExceeded: boolean;
 }
 
 export interface ExecutionResult {
   compilationError: string | null;
   compilationTimedOut: boolean;
+  outputLimitExceeded: boolean;
   testCaseResults: TestCaseExecutionResult[];
 }
