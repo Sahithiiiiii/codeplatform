@@ -1,4 +1,5 @@
 import { prisma } from "../config/prisma.js";
+import { buildCandidateVisibleProblemWhere } from "./problemservice.js";
 
 export type RecommendationCategory =
   | "PREREQUISITE"
@@ -60,6 +61,7 @@ export async function getCandidateRecommendations(
       }
     }),
     prisma.problem.findMany({
+      where: buildCandidateVisibleProblemWhere(userId),
       select: {
         id: true,
         title: true,

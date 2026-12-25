@@ -10,13 +10,11 @@ export const analyticsQueue = new Queue<AnalyticsJobData>("analytics", {
 });
 
 export async function enqueueCandidateAnalytics(userId: string): Promise<void> {
-  // Bucket by 5-second windows to coalesce rapid bursts for the same candidate.
-  const bucket = Math.floor(Date.now() / 5_000);
+  // Always enqueue a fresh trailing recompute so rapid submissions never drop updates.
   await analyticsQueue.add(
     "recompute-candidate-stats",
     { userId },
     {
-      jobId: `analytics-${userId}-${bucket}`,
       attempts: 3,
       backoff: { type: "exponential", delay: 1_000 },
       removeOnComplete: 500,

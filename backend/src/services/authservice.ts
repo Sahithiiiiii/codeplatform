@@ -1,15 +1,22 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../config/prisma.js";
 import { jwtSecret, jwtExpiresIn } from "../config/jwt.js";
+
+function normalizeEmail(email: string): string {
+    return email.trim().toLowerCase();
+}
 
 export async function registerUser(
     name: string,
     email: string,
     password: string
 ) {
+    const normalizedEmail = normalizeEmail(email);
+
     const existingUser = await prisma.user.findUnique({
-        where: { email }
+        where: { email: normalizedEmail }
     });
 
     if (existingUser) {
@@ -18,20 +25,31 @@ export async function registerUser(
 
     const passwordHash = await bcrypt.hash(password, 12);
 
-    const user = await prisma.user.create({
-        data: {
-            name,
-            email,
-            passwordHash,
-            role: "CANDIDATE"
-        },
-        select: {
-            id: true,
-            name: true,
-            email: true,
-            role: true
+    let user;
+    try {
+        user = await prisma.user.create({
+            data: {
+                name,
+                email: normalizedEmail,
+                passwordHash,
+                role: "CANDIDATE"
+            },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true
+            }
+        });
+    } catch (error) {
+        if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === "P2002"
+        ) {
+            throw new Error("Email already registered");
         }
-    });
+        throw error;
+    }
 
     const token = jwt.sign(
         {
@@ -45,8 +63,9 @@ export async function registerUser(
     return { user, token };
 }
 export async function loginUser(email:string,password:string){
+    const normalizedEmail = normalizeEmail(email);
     const user = await prisma.user.findUnique({
-        where: {email}
+        where: { email: normalizedEmail }
     })
     if (!user) {
         throw new Error ("Invalid email or password");

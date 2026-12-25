@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { redis } from "../config/redis.js";
+import { apiRedis } from "../config/redis.js";
 
 const RATE_LIMIT_SCRIPT = `
 local current = redis.call("INCR", KEYS[1])
@@ -27,7 +27,7 @@ export async function consumeRateLimit(
   remaining: number;
   retryAfterSeconds: number;
 }> {
-  const result = (await redis.eval(
+  const result = (await apiRedis.eval(
     RATE_LIMIT_SCRIPT,
     1,
     key,

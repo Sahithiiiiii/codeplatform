@@ -30,11 +30,16 @@ router.get(
   authorizeRoles("ADMIN"),
   getAdminProblemByIdController
 );
-router.get("/:id", getProblemByIdController);
-// Anyone can view all problems
 router.get(
-    "/",
-    getProblemsController
+  "/:id",
+  authenticate,
+  getProblemByIdController
+);
+// Only authenticated users can browse problems (candidates only see visible practice/started problems)
+router.get(
+  "/",
+  authenticate,
+  getProblemsController
 );
 
 export default router;

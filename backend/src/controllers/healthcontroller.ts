@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { prisma } from "../config/prisma.js";
-import { redis } from "../config/redis.js";
+import { apiRedis } from "../config/redis.js";
 
 export const getHealth = (_req: Request, res: Response) => {
   res.status(200).json({
@@ -22,7 +22,7 @@ export const getReadiness = async (_req: Request, res: Response) => {
   }
 
   try {
-    const pong = await redis.ping();
+    const pong = await apiRedis.ping();
     if (pong === "PONG") {
       cache = "ok";
     }

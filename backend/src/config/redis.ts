@@ -1,13 +1,17 @@
 import "dotenv/config";
 import { Redis, type RedisOptions } from "ioredis";
 
-export function buildRedisOptions(env: NodeJS.ProcessEnv = process.env): {
+export function buildRedisOptions(
+  env: NodeJS.ProcessEnv = process.env,
+  overrides: RedisOptions = {}
+): {
   url?: string;
   options: RedisOptions;
 } {
   const baseOptions: RedisOptions = {
     maxRetriesPerRequest: null,
-    enableReadyCheck: true
+    enableReadyCheck: true,
+    ...overrides
   };
 
   if (env.REDIS_URL && env.REDIS_URL.trim().length > 0) {
@@ -39,6 +43,7 @@ export function buildRedisOptions(env: NodeJS.ProcessEnv = process.env): {
   };
 }
 
+// BullMQ workers/queues require maxRetriesPerRequest: null.
 const config = buildRedisOptions();
 
 export const redis = config.url
@@ -47,4 +52,21 @@ export const redis = config.url
 
 redis.on("error", (error) => {
   console.error("Redis connection error:", error.message);
+});
+
+// Fail-fast Redis client for API request paths (rate limiter, cache, readiness checks)
+// so a Redis outage never hangs HTTP requests indefinitely.
+const apiConfig = buildRedisOptions(process.env, {
+  maxRetriesPerRequest: 1,
+  connectTimeout: 2_000,
+  commandTimeout: 2_000,
+  enableOfflineQueue: false
+});
+
+export const apiRedis = apiConfig.url
+  ? new Redis(apiConfig.url, apiConfig.options)
+  : new Redis(apiConfig.options);
+
+apiRedis.on("error", (error) => {
+  console.error("API Redis connection error:", error.message);
 });

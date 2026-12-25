@@ -82,7 +82,10 @@ export async function getProblemsController(
     }
 
     try {
-        const { problems, pagination } = await getAllProblems(validation.data);
+        const { problems, pagination } = await getAllProblems(
+            validation.data,
+            req.auth ? { userId: req.auth.userId, role: req.auth.role } : undefined
+        );
 
         return res.status(200).json({
             success: true,
@@ -117,7 +120,10 @@ export async function getProblemByIdController(
             });
         }
 
-        const problem = await getProblemById(id);
+        const problem = await getProblemById(
+            id,
+            req.auth ? { userId: req.auth.userId, role: req.auth.role } : undefined
+        );
 
         if (!problem) {
             return res.status(404).json({

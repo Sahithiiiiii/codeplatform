@@ -60,7 +60,7 @@ export function SubmissionHistoryTable({
                 <td>
                   <AppLink
                     className="problem-title-link"
-                    to={`/candidate/practice/${item.problem.id}`}
+                    to={showCandidate ? `/admin/problems/${item.problem.id}` : `/candidate/practice/${item.problem.id}`}
                   >
                     {item.problem.title}
                   </AppLink>

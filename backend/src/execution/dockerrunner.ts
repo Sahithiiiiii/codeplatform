@@ -1,6 +1,7 @@
 
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { StringDecoder } from "node:string_decoder";
 
 export interface DockerRunInput {
   image: string;
@@ -29,6 +30,8 @@ export const MAX_OUTPUT_BYTES = 1024 * 1024;
 export interface DockerOutputCapture {
   stdout: string;
   stderr: string;
+  stdoutDecoder: StringDecoder;
+  stderrDecoder: StringDecoder;
   outputBytes: number;
   outputLimitExceeded: boolean;
 }
@@ -37,6 +40,8 @@ export function createDockerOutputCapture(): DockerOutputCapture {
   return {
     stdout: "",
     stderr: "",
+    stdoutDecoder: new StringDecoder("utf8"),
+    stderrDecoder: new StringDecoder("utf8"),
     outputBytes: 0,
     outputLimitExceeded: false
   };
@@ -54,18 +59,21 @@ export function appendDockerOutput(
     return true;
   }
 
-  capture[stream] += chunk.toString();
+  const decoder = stream === "stdout" ? capture.stdoutDecoder : capture.stderrDecoder;
+  capture[stream] += decoder.write(chunk);
   return false;
 }
 
 export function getDockerOutput(
   capture: DockerOutputCapture
 ): Pick<DockerRunResult, "stdout" | "stderr" | "outputLimitExceeded"> {
+  const stdout = capture.stdout + capture.stdoutDecoder.end();
+  const stderr = capture.stderr + capture.stderrDecoder.end();
   return {
-    stdout: capture.stdout,
+    stdout,
     stderr: capture.outputLimitExceeded
-      ? `${capture.stderr}\nOutput limit exceeded`
-      : capture.stderr,
+      ? `${stderr}\nOutput limit exceeded`
+      : stderr,
     outputLimitExceeded: capture.outputLimitExceeded
   };
 }
@@ -90,12 +98,18 @@ export function runInDocker(
     let timedOut = false;
     let killRequested = false;
 
+    const userArgs =
+      typeof process.getuid === "function" && typeof process.getgid === "function"
+        ? ["--user", `${process.getuid()}:${process.getgid()}`]
+        : [];
+
     const args = [
       "run",
       "--name", containerName,
       "--rm",
       "-i",
       "--network", "none",
+      ...userArgs,
       "--memory", `${input.memoryLimitMb}m`,
       "--memory-swap", `${input.memoryLimitMb}m`,
       "--cpus", "1",
@@ -115,7 +129,7 @@ export function runInDocker(
       ...input.command
     ];
 
-    const process = spawn("docker", args, {
+    const child = spawn("docker", args, {
       stdio: ["pipe", "pipe", "pipe"],
       shell: false
     });
@@ -132,12 +146,12 @@ export function runInDocker(
 
       killer.on("error", () => {
         console.error("Unable to send Docker kill command");
-        process.kill();
+        child.kill();
       });
 
       killer.on("close", (exitCode) => {
         if (exitCode !== 0) {
-          process.kill();
+          child.kill();
         }
       });
     };
@@ -147,24 +161,27 @@ export function runInDocker(
       killContainer();
     }, input.timeLimitMs);
 
-    process.stdout.on("data", (chunk: Buffer) => {
+    child.stdout.on("data", (chunk: Buffer) => {
       if (appendDockerOutput(output, "stdout", chunk)) {
         killContainer();
       }
     });
 
-    process.stderr.on("data", (chunk: Buffer) => {
+    child.stderr.on("data", (chunk: Buffer) => {
       if (appendDockerOutput(output, "stderr", chunk)) {
         killContainer();
       }
     });
 
-    process.on("error", (error) => {
+    // Guard against EPIPE when the container exits before consuming large stdin.
+    child.stdin.on("error", () => {});
+
+    child.on("error", (error) => {
       clearTimeout(timer);
       reject(error);
     });
 
-    process.on("close", (exitCode) => {
+    child.on("close", (exitCode) => {
       clearTimeout(timer);
 
       resolve({
@@ -175,6 +192,6 @@ export function runInDocker(
       });
     });
 
-    process.stdin.end(input.stdin);
+    child.stdin.end(input.stdin);
   });
 }

@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import healthRoutes from "./routes/healthroutes.js";
 import { pgPool, prisma } from "./config/prisma.js";
-import { redis } from "./config/redis.js";
+import { apiRedis, redis } from "./config/redis.js";
 import { isOriginAllowed, parseAllowedOrigins } from "./config/cors.js";
 import { securityHeaders } from "./middleware/securitymiddleware.js";
 import { createRateLimiter } from "./middleware/ratelimitmiddleware.js";
@@ -85,7 +85,8 @@ async function startServer() {
         try {
           await prisma.$disconnect();
           await pgPool.end();
-          await redis.quit();
+          await apiRedis.quit().catch(() => apiRedis.disconnect());
+          await redis.quit().catch(() => redis.disconnect());
           console.log("CloudJudge API shut down cleanly");
           process.exit(0);
         } catch (error) {

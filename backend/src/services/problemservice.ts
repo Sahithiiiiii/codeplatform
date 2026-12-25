@@ -64,31 +64,84 @@ export async function createProblem(
     };
 }
 
-export async function getAllProblems(query?: Partial<ProblemListQuery>) {
+export function buildCandidateVisibleProblemWhere(
+    userId: string
+): Prisma.ProblemWhereInput {
+    return {
+        OR: [
+            { assessments: { none: {} } },
+            {
+                assessments: {
+                    some: {
+                        assessment: {
+                            status: "PUBLISHED",
+                            participants: {
+                                some: {
+                                    userId,
+                                    status: {
+                                        in: ["IN_PROGRESS", "SUBMITTED", "TIMED_OUT"]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        ]
+    };
+}
+
+export async function isProblemVisibleToCandidate(
+    problemId: string,
+    userId: string
+): Promise<boolean> {
+    const visible = await prisma.problem.findFirst({
+        where: {
+            id: problemId,
+            ...buildCandidateVisibleProblemWhere(userId)
+        },
+        select: { id: true }
+    });
+    return Boolean(visible);
+}
+
+export async function getAllProblems(
+    query?: Partial<ProblemListQuery>,
+    viewer?: { userId: string; role: "CANDIDATE" | "ADMIN" }
+) {
     const page = query?.page ?? 1;
     const limit = query?.limit ?? 50;
     const skip = (page - 1) * limit;
 
-    const where: Prisma.ProblemWhereInput = {};
+    const conditions: Prisma.ProblemWhereInput[] = [];
+    if (viewer?.role === "CANDIDATE") {
+        conditions.push(buildCandidateVisibleProblemWhere(viewer.userId));
+    }
     if (query?.difficulty) {
-        where.difficulty = query.difficulty;
+        conditions.push({ difficulty: query.difficulty });
     }
     if (query?.topic) {
-        where.topics = {
-            some: {
-                topic: {
-                    slug: query.topic
+        conditions.push({
+            topics: {
+                some: {
+                    topic: {
+                        slug: query.topic
+                    }
                 }
             }
-        };
+        });
     }
     if (query?.search) {
-        where.OR = [
-            { title: { contains: query.search, mode: "insensitive" } },
-            { slug: { contains: query.search, mode: "insensitive" } },
-            { description: { contains: query.search, mode: "insensitive" } }
-        ];
+        conditions.push({
+            OR: [
+                { title: { contains: query.search, mode: "insensitive" } },
+                { slug: { contains: query.search, mode: "insensitive" } },
+                { description: { contains: query.search, mode: "insensitive" } }
+            ]
+        });
     }
+    const where: Prisma.ProblemWhereInput =
+        conditions.length > 0 ? { AND: conditions } : {};
 
     const [problems, total] = await prisma.$transaction([
         prisma.problem.findMany({
@@ -134,7 +187,15 @@ export async function getAllProblems(query?: Partial<ProblemListQuery>) {
 }
 
 
-export async function getProblemById(id: string) {
+export async function getProblemById(
+    id: string,
+    viewer?: { userId: string; role: "CANDIDATE" | "ADMIN" }
+) {
+    if (viewer?.role === "CANDIDATE") {
+        const visible = await isProblemVisibleToCandidate(id, viewer.userId);
+        if (!visible) return null;
+    }
+
     const cacheKey = CACHE_KEYS.publicProblem(id);
     const cached = await cacheGetJson<Record<string, unknown>>(cacheKey);
     if (cached) return cached;

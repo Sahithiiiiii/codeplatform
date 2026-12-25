@@ -7,6 +7,7 @@ import type {
 } from "../validators/submissionvalidator.js";
 import { submissionQueue } from "../queues/submissionqueue.js";
 import { expireOverdueParticipations } from "./assessmentservice.js";
+import { buildCandidateVisibleProblemWhere } from "./problemservice.js";
 export async function createSubmission(
   data: CreateSubmissionInput,
   userId: string
@@ -94,6 +95,19 @@ export async function createSubmission(
       }
 
       participantId = participation.id;
+    } else {
+      // Standalone practice submission: hide problems locked in draft/unstarted assessments.
+      const visibleProblem = await tx.problem.findFirst({
+        where: {
+          id: data.problemId,
+          ...buildCandidateVisibleProblemWhere(userId)
+        },
+        select: { id: true }
+      });
+
+      if (!visibleProblem) {
+        throw new Error("PROBLEM_NOT_FOUND");
+      }
     }
 
     // 5. Create the submission

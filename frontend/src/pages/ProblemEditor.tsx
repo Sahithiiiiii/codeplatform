@@ -25,6 +25,9 @@ interface ProblemFormValues {
   title: string
   slug: string
   description: string
+  inputFormat: string
+  outputFormat: string
+  constraints: string
   difficulty: ProblemDifficulty
   timeLimitMs: string
   memoryLimitMb: string
@@ -34,6 +37,9 @@ const initialValues: ProblemFormValues = {
   title: '',
   slug: '',
   description: '',
+  inputFormat: '',
+  outputFormat: '',
+  constraints: '',
   difficulty: 'EASY',
   timeLimitMs: '2000',
   memoryLimitMb: '256',
@@ -84,6 +90,9 @@ function toValues(problem: AdminProblemDetails): ProblemFormValues {
     title: problem.title,
     slug: problem.slug,
     description: problem.description,
+    inputFormat: problem.inputFormat ?? '',
+    outputFormat: problem.outputFormat ?? '',
+    constraints: problem.constraints ?? '',
     difficulty: problem.difficulty,
     timeLimitMs: String(problem.timeLimitMs),
     memoryLimitMb: String(problem.memoryLimitMb),
@@ -201,6 +210,9 @@ export function ProblemEditor({ problemId, onCancel, onSaved }: ProblemEditorPro
       title: values.title.trim(),
       slug: values.slug.trim(),
       description: values.description.trim(),
+      inputFormat: values.inputFormat.trim() || null,
+      outputFormat: values.outputFormat.trim() || null,
+      constraints: values.constraints.trim() || null,
       difficulty: values.difficulty,
       timeLimitMs: Number(values.timeLimitMs),
       memoryLimitMb: Number(values.memoryLimitMb),
@@ -226,6 +238,9 @@ export function ProblemEditor({ problemId, onCancel, onSaved }: ProblemEditorPro
         if (values.title.trim() !== baseline.title) patch.title = input.title
         if (values.slug.trim() !== baseline.slug) patch.slug = input.slug
         if (values.description.trim() !== baseline.description) patch.description = input.description
+        if (values.inputFormat.trim() !== baseline.inputFormat) patch.inputFormat = input.inputFormat
+        if (values.outputFormat.trim() !== baseline.outputFormat) patch.outputFormat = input.outputFormat
+        if (values.constraints.trim() !== baseline.constraints) patch.constraints = input.constraints
         if (values.difficulty !== baseline.difficulty) patch.difficulty = input.difficulty
         if (input.timeLimitMs !== Number(baseline.timeLimitMs)) patch.timeLimitMs = input.timeLimitMs
         if (input.memoryLimitMb !== Number(baseline.memoryLimitMb)) patch.memoryLimitMb = input.memoryLimitMb
@@ -363,6 +378,39 @@ export function ProblemEditor({ problemId, onCancel, onSaved }: ProblemEditorPro
                   onChange={(event) => updateValue('description', event.target.value)}
                 />
                 {fieldErrors.description && <span className="field-error" id="description-error">{fieldErrors.description}</span>}
+              </div>
+              <div className="form-field problem-description-field">
+                <label className="form-label" htmlFor="inputFormat">Input format (optional)</label>
+                <textarea
+                  className="form-input problem-textarea"
+                  id="inputFormat"
+                  rows={2}
+                  value={values.inputFormat}
+                  placeholder="Describe the stdin format."
+                  onChange={(event) => updateValue('inputFormat', event.target.value)}
+                />
+              </div>
+              <div className="form-field problem-description-field">
+                <label className="form-label" htmlFor="outputFormat">Output format (optional)</label>
+                <textarea
+                  className="form-input problem-textarea"
+                  id="outputFormat"
+                  rows={2}
+                  value={values.outputFormat}
+                  placeholder="Describe the expected stdout format."
+                  onChange={(event) => updateValue('outputFormat', event.target.value)}
+                />
+              </div>
+              <div className="form-field problem-description-field">
+                <label className="form-label" htmlFor="constraints">Constraints (optional)</label>
+                <textarea
+                  className="form-input problem-textarea"
+                  id="constraints"
+                  rows={2}
+                  value={values.constraints}
+                  placeholder="e.g. 1 <= n <= 10^5"
+                  onChange={(event) => updateValue('constraints', event.target.value)}
+                />
               </div>
             </div>
           </section>
