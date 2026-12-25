@@ -61,6 +61,7 @@ export class PythonExecutor implements CodeExecutor {
 
     return {
       compilationError: null,
+      compilationTimedOut: false,
       testCaseResults
     };
   }

@@ -24,5 +24,6 @@ export interface TestCaseExecutionResult {
 
 export interface ExecutionResult {
   compilationError: string | null;
+  compilationTimedOut: boolean;
   testCaseResults: TestCaseExecutionResult[];
 }

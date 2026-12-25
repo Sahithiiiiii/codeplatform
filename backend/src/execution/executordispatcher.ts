@@ -3,8 +3,12 @@ import type { CodeExecutor } from "./codeexecutor.js";
 import type { SupportedLanguage } from "./executiontypes.js";
 
 import { PythonExecutor } from "./pythonexecutor.js";
+import { JavaExecutor } from "./javaexecutor.js";
+import { CppExecutor } from "./cppexecutor.js";
 
 const pythonExecutor = new PythonExecutor();
+const javaExecutor = new JavaExecutor();
+const cppExecutor = new CppExecutor();
 
 export function getExecutor(
   language: SupportedLanguage
@@ -14,10 +18,10 @@ export function getExecutor(
       return pythonExecutor;
 
     case "JAVA":
-      throw new Error("JAVA_EXECUTOR_NOT_IMPLEMENTED");
+      return javaExecutor;
 
     case "CPP":
-      throw new Error("CPP_EXECUTOR_NOT_IMPLEMENTED");
+      return cppExecutor;
 
     default:
       throw new Error("UNSUPPORTED_LANGUAGE");

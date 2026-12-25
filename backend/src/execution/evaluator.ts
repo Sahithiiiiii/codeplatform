@@ -53,6 +53,14 @@ export function evaluateExecution(
     stderr: errors
   };
 
+  if (result.compilationTimedOut) {
+    return {
+      ...baseResult,
+      verdict: "TIME_LIMIT_EXCEEDED",
+      errorMessage: "Compilation time limit exceeded"
+    };
+  }
+
   if (result.compilationError !== null) {
     return {
       ...baseResult,

@@ -7,6 +7,10 @@ export interface DockerRunInput {
   command: string[];
   stdin: string;
   workspace: string;
+  readOnlyMounts?: Array<{
+    source: string;
+    target: string;
+  }>;
   timeLimitMs: number;
   memoryLimitMb: number;
 }
@@ -60,6 +64,10 @@ export function runInDocker(
       "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m,mode=1777",
       "--mount",
       `type=bind,source=${input.workspace},target=/workspace`,
+      ...(input.readOnlyMounts ?? []).flatMap((mount) => [
+        "--mount",
+        `type=bind,source=${mount.source},target=${mount.target},readonly`
+      ]),
       "--workdir", "/workspace",
       input.image,
       ...input.command
@@ -82,6 +90,13 @@ export function runInDocker(
 
       killer.on("error", () => {
         console.error("Unable to send Docker kill command");
+        process.kill();
+      });
+
+      killer.on("close", (exitCode) => {
+        if (exitCode !== 0) {
+          process.kill();
+        }
       });
     };
 
