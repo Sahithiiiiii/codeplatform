@@ -97,6 +97,7 @@ export function CandidateDashboardPage() {
             <AppLink className="text-link is-active" to="/candidate">Assessments</AppLink>
             <AppLink className="text-link" to="/candidate/practice">Practice</AppLink>
             <AppLink className="text-link" to="/candidate/submissions">History</AppLink>
+            <AppLink className="text-link" to="/candidate/analytics">Analytics</AppLink>
           </nav>
           <span className="dashboard-user-name">{user.name}</span>
           <button className="button button-secondary" type="button" onClick={logout}>Sign out</button>

@@ -12,8 +12,14 @@ import {
   getSubmissionHistory,
   getSubmissionStatus
 } from "../services/submissionservice.js";
+import { submissionQueue } from "../queues/submissionqueue.js";
+import { checkQueueAdmission, parseMaxQueueDepth } from "../config/admission.js";
 
 const submissionIdSchema = z.string().uuid();
+const maxSubmissionQueueDepth = parseMaxQueueDepth(
+  process.env.MAX_SUBMISSION_QUEUE_DEPTH,
+  500
+);
 
 export async function createSubmissionController(
   req: Request,
@@ -37,6 +43,28 @@ export async function createSubmissionController(
   }
 
   try {
+    try {
+      const admission = await checkQueueAdmission(
+        submissionQueue,
+        maxSubmissionQueueDepth,
+        10
+      );
+      if (!admission.allowed) {
+        res.setHeader("Retry-After", String(admission.retryAfterSec));
+        return res.status(429).json({
+          success: false,
+          message: "Execution queue is currently at capacity. Please retry shortly."
+        });
+      }
+    } catch (queueError) {
+      console.error("Submission queue admission check failed:", queueError);
+      res.setHeader("Retry-After", "10");
+      return res.status(503).json({
+        success: false,
+        message: "Execution queue is temporarily unavailable"
+      });
+    }
+
     const submission = await createSubmission(
       validation.data,
       req.auth.userId

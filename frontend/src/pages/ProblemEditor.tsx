@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { problemsApi } from '../api/problems'
+import { analyticsApi } from '../api/analytics'
+import type { TopicSummary } from '../api/analytics'
 import type {
   AdminProblemDetails,
   ProblemDifficulty,
@@ -101,12 +103,27 @@ export function ProblemEditor({ problemId, onCancel, onSaved }: ProblemEditorPro
   ])
   const [casesDirty, setCasesDirty] = useState(false)
   const [removedTestCaseIds, setRemovedTestCaseIds] = useState<string[]>([])
+  const [availableTopics, setAvailableTopics] = useState<TopicSummary[]>([])
+  const [selectedTopicIds, setSelectedTopicIds] = useState<string[]>([])
+  const [topicsDirty, setTopicsDirty] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(Boolean(problemId))
   const [isSaving, setIsSaving] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    let active = true
+    void analyticsApi.listTopics(token ?? undefined)
+      .then((topics) => {
+        if (active) setAvailableTopics(topics)
+      })
+      .catch(() => {
+        // Non-blocking: admin can still edit problem even if topic list is unavailable.
+      })
+    return () => { active = false }
+  }, [token])
 
   useEffect(() => {
     if (!problemId || !token) return
@@ -118,6 +135,8 @@ export function ProblemEditor({ problemId, onCancel, onSaved }: ProblemEditorPro
         setValues(loadedValues)
         setBaseline(loadedValues)
         setTestCases(toTestCases(problem))
+        setSelectedTopicIds((problem.topics ?? []).map((t) => t.id))
+        setTopicsDirty(false)
       })
       .catch((error: unknown) => {
         if (active) setLoadError(getErrorMessage(error))
@@ -185,6 +204,7 @@ export function ProblemEditor({ problemId, onCancel, onSaved }: ProblemEditorPro
       difficulty: values.difficulty,
       timeLimitMs: Number(values.timeLimitMs),
       memoryLimitMb: Number(values.memoryLimitMb),
+      topicIds: selectedTopicIds,
       testCases: testCases.map(({ input: testInput, expectedOutput, isHidden, position }) => ({
         input: testInput,
         expectedOutput,
@@ -220,6 +240,9 @@ export function ProblemEditor({ problemId, onCancel, onSaved }: ProblemEditorPro
         }))
         if (removedTestCaseIds.length > 0) patch.removeTestCaseIds = removedTestCaseIds
       }
+      if (topicsDirty) {
+        patch.topicIds = selectedTopicIds
+      }
       if (Object.keys(patch).length === 0) {
         setErrorMessage('No changes to save.')
         return
@@ -230,8 +253,10 @@ export function ProblemEditor({ problemId, onCancel, onSaved }: ProblemEditorPro
       setValues(updatedValues)
       setSuccessMessage('Problem updated successfully.')
       setCasesDirty(false)
+      setTopicsDirty(false)
       setBaseline(updatedValues)
       setTestCases(toTestCases(updatedProblem))
+      setSelectedTopicIds((updatedProblem.topics ?? []).map((t) => t.id))
       setRemovedTestCaseIds([])
     } catch (error) {
       setErrorMessage(getErrorMessage(error))
@@ -341,6 +366,50 @@ export function ProblemEditor({ problemId, onCancel, onSaved }: ProblemEditorPro
               </div>
             </div>
           </section>
+
+          {availableTopics.length > 0 && (
+            <section className="problem-panel">
+              <h2>DSA Topics</h2>
+              <p>Tag this problem with up to 10 topics for practice filtering and analytics.</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.75rem' }}>
+                {availableTopics.map((topic) => {
+                  const checked = selectedTopicIds.includes(topic.id)
+                  return (
+                    <label
+                      key={topic.id}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                        padding: '0.35rem 0.65rem',
+                        borderRadius: '999px',
+                        border: '1px solid var(--border, #d1d5db)',
+                        cursor: 'pointer',
+                        fontSize: '0.85rem',
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => {
+                          setTopicsDirty(true)
+                          setSuccessMessage(null)
+                          setSelectedTopicIds((current) =>
+                            current.includes(topic.id)
+                              ? current.filter((id) => id !== topic.id)
+                              : current.length < 10
+                                ? [...current, topic.id]
+                                : current,
+                          )
+                        }}
+                      />
+                      <span>{topic.name}</span>
+                    </label>
+                  )
+                })}
+              </div>
+            </section>
+          )}
 
           <section className="problem-panel">
             <div className="test-case-heading">

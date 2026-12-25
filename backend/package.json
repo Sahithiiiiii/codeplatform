@@ -11,7 +11,9 @@
     "create:admin": "tsx src/scripts/createadmin.ts",
     "worker:dev": "tsx watch src/worker.ts",
     "worker:start": "node dist/worker.js",
-    "reset:admin": "tsx src/scripts/resetadminpassword.ts"
+    "reset:admin": "tsx src/scripts/resetadminpassword.ts",
+    "seed:topics": "tsx src/scripts/seedtopics.ts",
+    "test": "node --import tsx --test test/*.test.ts"
 
   },
   "keywords": [],

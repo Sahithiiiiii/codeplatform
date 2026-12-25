@@ -16,6 +16,15 @@ const updateTestCaseSchema = z.object({
     id: z.string().uuid().optional()
 });
 
+const starterCodeSchema = z
+    .object({
+        PYTHON: z.string().optional(),
+        JAVA: z.string().optional(),
+        CPP: z.string().optional()
+    })
+    .partial()
+    .optional();
+
 export const createProblemSchema = z.object({
     title: z.string().trim().min(3).max(150),
 
@@ -26,6 +35,12 @@ export const createProblemSchema = z.object({
         .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
 
     description: z.string().trim().min(10),
+
+    inputFormat: z.string().trim().max(4000).nullable().optional(),
+    outputFormat: z.string().trim().max(4000).nullable().optional(),
+    constraints: z.string().trim().max(4000).nullable().optional(),
+    starterCode: starterCodeSchema.nullable(),
+    topicIds: z.array(z.string().uuid()).max(10).optional(),
 
     difficulty: z.enum(["EASY", "MEDIUM", "HARD"]),
 
@@ -61,6 +76,12 @@ export const updateProblemSchema = z.object({
         .optional(),
 
     description: z.string().trim().min(10).optional(),
+
+    inputFormat: z.string().trim().max(4000).nullable().optional(),
+    outputFormat: z.string().trim().max(4000).nullable().optional(),
+    constraints: z.string().trim().max(4000).nullable().optional(),
+    starterCode: starterCodeSchema.nullable().optional(),
+    topicIds: z.array(z.string().uuid()).max(10).optional(),
 
     difficulty: z.enum(["EASY", "MEDIUM", "HARD"]).optional(),
 
@@ -122,6 +143,7 @@ export const problemListQuerySchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(50).default(50),
     difficulty: z.enum(["EASY", "MEDIUM", "HARD"]).optional(),
+    topic: z.string().trim().max(80).optional(),
     search: z.string().trim().max(120).optional()
 });
 

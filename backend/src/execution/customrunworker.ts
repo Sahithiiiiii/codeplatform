@@ -14,6 +14,16 @@ import {
 import type { ExecutionResult } from "./executiontypes.js";
 import type { CustomRunJobData } from "./customruntypes.js";
 
+function parseConcurrency(value: string | undefined, fallback: number): number {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 16 ? parsed : fallback;
+}
+
+const customRunConcurrency = parseConcurrency(
+  process.env.CUSTOM_RUN_WORKER_CONCURRENCY,
+  2
+);
+
 export const customRunWorker = new Worker<CustomRunJobData>(
   "custom-code-execution",
   async (job) => {
@@ -88,7 +98,7 @@ export const customRunWorker = new Worker<CustomRunJobData>(
   },
   {
     connection: redis,
-    concurrency: 1,
+    concurrency: customRunConcurrency,
     maxStalledCount: 1,
     stalledInterval: 30_000
   }

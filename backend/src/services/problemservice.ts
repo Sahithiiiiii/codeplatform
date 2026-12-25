@@ -1,6 +1,7 @@
 
 import { prisma } from "../config/prisma.js";
-import type { Prisma } from "../generated/prisma/client.js";
+import { CACHE_KEYS, cacheDelete, cacheGetJson, cacheSetJson } from "../config/cache.js";
+import { Prisma } from "../generated/prisma/client.js";
 import type {
     CreateProblemInput,
     ProblemListQuery,
@@ -10,12 +11,17 @@ export async function createProblem(
     data: CreateProblemInput,
     adminId: string
 ) {
+    const uniqueTopicIds = [...new Set(data.topicIds ?? [])];
     const problem = await prisma.$transaction(async (tx) => {
         return tx.problem.create({
             data: {
                 title: data.title,
                 slug: data.slug,
                 description: data.description,
+                inputFormat: data.inputFormat ?? null,
+                outputFormat: data.outputFormat ?? null,
+                constraints: data.constraints ?? null,
+                starterCode: data.starterCode === null ? Prisma.JsonNull : (data.starterCode ?? undefined),
                 difficulty: data.difficulty,
                 timeLimitMs: data.timeLimitMs,
                 memoryLimitMb: data.memoryLimitMb,
@@ -29,15 +35,33 @@ export async function createProblem(
                         isHidden: testCase.isHidden,
                         position: testCase.position
                     }))
-                }
+                },
+
+                ...(uniqueTopicIds.length > 0
+                    ? {
+                        topics: {
+                            create: uniqueTopicIds.map((topicId) => ({ topicId }))
+                        }
+                    }
+                    : {})
             },
             include: {
-                testCases: true
+                testCases: true,
+                topics: {
+                    select: {
+                        topic: {
+                            select: { id: true, name: true, slug: true }
+                        }
+                    }
+                }
             }
         });
     });
 
-    return problem;
+    return {
+        ...problem,
+        topics: problem.topics.map((pt) => pt.topic)
+    };
 }
 
 export async function getAllProblems(query?: Partial<ProblemListQuery>) {
@@ -48,6 +72,15 @@ export async function getAllProblems(query?: Partial<ProblemListQuery>) {
     const where: Prisma.ProblemWhereInput = {};
     if (query?.difficulty) {
         where.difficulty = query.difficulty;
+    }
+    if (query?.topic) {
+        where.topics = {
+            some: {
+                topic: {
+                    slug: query.topic
+                }
+            }
+        };
     }
     if (query?.search) {
         where.OR = [
@@ -68,7 +101,14 @@ export async function getAllProblems(query?: Partial<ProblemListQuery>) {
                 difficulty: true,
                 timeLimitMs: true,
                 memoryLimitMb: true,
-                createdAt: true
+                createdAt: true,
+                topics: {
+                    select: {
+                        topic: {
+                            select: { id: true, name: true, slug: true }
+                        }
+                    }
+                }
             },
             orderBy: {
                 createdAt: "desc"
@@ -80,7 +120,10 @@ export async function getAllProblems(query?: Partial<ProblemListQuery>) {
     ]);
 
     return {
-        problems,
+        problems: problems.map((p) => ({
+            ...p,
+            topics: p.topics.map((pt) => pt.topic)
+        })),
         pagination: {
             page,
             limit,
@@ -92,16 +135,31 @@ export async function getAllProblems(query?: Partial<ProblemListQuery>) {
 
 
 export async function getProblemById(id: string) {
-    return prisma.problem.findUnique({
+    const cacheKey = CACHE_KEYS.publicProblem(id);
+    const cached = await cacheGetJson<Record<string, unknown>>(cacheKey);
+    if (cached) return cached;
+
+    const problem = await prisma.problem.findUnique({
         where: { id },
         select: {
             id: true,
             title: true,
             slug: true,
             description: true,
+            inputFormat: true,
+            outputFormat: true,
+            constraints: true,
+            starterCode: true,
             difficulty: true,
             timeLimitMs: true,
             memoryLimitMb: true,
+            topics: {
+                select: {
+                    topic: {
+                        select: { id: true, name: true, slug: true }
+                    }
+                }
+            },
             testCases: {
                 where: {
                     isHidden: false
@@ -118,19 +176,37 @@ export async function getProblemById(id: string) {
             }
         }
     });
+    if (!problem) return null;
+    const formatted = {
+        ...problem,
+        topics: problem.topics.map((pt) => pt.topic)
+    };
+    await cacheSetJson(cacheKey, formatted, 60);
+    return formatted;
 }
 
 export async function getAdminProblemById(id: string) {
-    return prisma.problem.findUnique({
+    const problem = await prisma.problem.findUnique({
         where: { id },
         select: {
             id: true,
             title: true,
             slug: true,
             description: true,
+            inputFormat: true,
+            outputFormat: true,
+            constraints: true,
+            starterCode: true,
             difficulty: true,
             timeLimitMs: true,
             memoryLimitMb: true,
+            topics: {
+                select: {
+                    topic: {
+                        select: { id: true, name: true, slug: true }
+                    }
+                }
+            },
             testCases: {
                 select: {
                     id: true,
@@ -145,6 +221,11 @@ export async function getAdminProblemById(id: string) {
             }
         }
     });
+    if (!problem) return null;
+    return {
+        ...problem,
+        topics: problem.topics.map((pt) => pt.topic)
+    };
 }
 
 export class ProblemTestCaseUpdateError extends Error {
@@ -179,13 +260,28 @@ export async function updateProblem(
   id: string,
   data: UpdateProblemInput
 ) {
-  const { testCases, removeTestCaseIds = [], ...problemFields } = data;
+  const { testCases, removeTestCaseIds = [], topicIds, starterCode, ...problemFields } = data;
 
-  return prisma.$transaction(async (tx) => {
+  const updated = await prisma.$transaction(async (tx) => {
     await tx.problem.update({
       where: { id },
-      data: problemFields
+      data: {
+        ...problemFields,
+        ...(starterCode !== undefined
+          ? { starterCode: starterCode === null ? Prisma.JsonNull : starterCode }
+          : {})
+      }
     });
+
+    if (topicIds !== undefined) {
+      const uniqueTopicIds = [...new Set(topicIds)];
+      await tx.problemTopic.deleteMany({ where: { problemId: id } });
+      if (uniqueTopicIds.length > 0) {
+        await tx.problemTopic.createMany({
+          data: uniqueTopicIds.map((topicId) => ({ problemId: id, topicId }))
+        });
+      }
+    }
 
     if ((testCases?.length ?? 0) > 0 || removeTestCaseIds.length > 0) {
       const currentTestCases = await tx.testCase.findMany({
@@ -269,8 +365,22 @@ export async function updateProblem(
       include: {
         testCases: {
           orderBy: { position: "asc" }
+        },
+        topics: {
+          select: {
+            topic: {
+              select: { id: true, name: true, slug: true }
+            }
+          }
         }
       }
     });
   });
+
+  await cacheDelete(CACHE_KEYS.publicProblem(id));
+
+  return {
+    ...updated,
+    topics: updated.topics.map((pt) => pt.topic)
+  };
 }

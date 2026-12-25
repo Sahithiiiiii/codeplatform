@@ -13,6 +13,8 @@ import { LeaderboardPage } from './pages/LeaderboardPage'
 import { PracticeCatalogPage } from './pages/PracticeCatalogPage'
 import { PracticeWorkspacePage } from './pages/PracticeWorkspacePage'
 import { SubmissionHistoryPage } from './pages/SubmissionHistoryPage'
+import { CandidateAnalyticsPage } from './pages/CandidateAnalyticsPage'
+import { AdminAnalyticsPage } from './pages/AdminAnalyticsPage'
 import './App.css'
 
 function AppContent() {
@@ -38,6 +40,8 @@ function AppContent() {
   )
   const isPracticeCatalogRoute = pathname === '/candidate/practice'
   const isSubmissionHistoryRoute = pathname === '/candidate/submissions'
+  const isCandidateAnalyticsRoute = pathname === '/candidate/analytics'
+  const isAdminAnalyticsRoute = pathname === '/admin/analytics'
   const isWorkspaceRoute = workspaceRoute !== null
   const isCandidateLeaderboardRoute = candidateLeaderboardRoute !== null
   const isAdminLeaderboardRoute = adminLeaderboardRoute !== null
@@ -60,6 +64,7 @@ function AppContent() {
         && !pathname.startsWith('/admin/problems')
         && !pathname.startsWith('/admin/assessments')
         && pathname !== '/admin/submissions'
+        && !isAdminAnalyticsRoute
         && !isAdminLeaderboardRoute
       ) {
         window.history.replaceState({}, '', '/admin')
@@ -75,6 +80,7 @@ function AppContent() {
         && !isPracticeCatalogRoute
         && !isPracticeWorkspaceRoute
         && !isSubmissionHistoryRoute
+        && !isCandidateAnalyticsRoute
       ) {
         window.history.replaceState({}, '', '/candidate')
       }
@@ -93,6 +99,8 @@ function AppContent() {
     isPracticeCatalogRoute,
     isPracticeWorkspaceRoute,
     isSubmissionHistoryRoute,
+    isCandidateAnalyticsRoute,
+    isAdminAnalyticsRoute,
   ])
 
   if (isLoading) {
@@ -132,10 +140,16 @@ function AppContent() {
       if (pathname === '/admin/submissions') {
         return <AdminSubmissionsPage />
       }
+      if (isAdminAnalyticsRoute) {
+        return <AdminAnalyticsPage />
+      }
     }
     if (user.role === 'CANDIDATE') {
       if (candidateLeaderboardRoute) {
         return <LeaderboardPage key={candidateLeaderboardRoute[1]} assessmentId={candidateLeaderboardRoute[1]} />
+      }
+      if (isCandidateAnalyticsRoute) {
+        return <CandidateAnalyticsPage />
       }
       if (isSubmissionHistoryRoute) {
         return <SubmissionHistoryPage />

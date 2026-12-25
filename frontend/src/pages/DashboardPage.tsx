@@ -18,6 +18,7 @@ export function DashboardPage() {
               <AppLink className="text-link" to="/admin/problems">Problems</AppLink>
               <AppLink className="text-link" to="/admin/assessments">Assessments</AppLink>
               <AppLink className="text-link" to="/admin/submissions">Submissions</AppLink>
+              <AppLink className="text-link" to="/admin/analytics">Analytics</AppLink>
             </nav>
           )}
           <span className="dashboard-user-name">{user.name}</span>
@@ -56,6 +57,14 @@ export function DashboardPage() {
                 <h2>Submissions</h2>
                 <p>Monitor live candidate and practice submissions across Python, Java, and C++.</p>
                 <AppLink className="text-link dashboard-action" to="/admin/submissions">View submissions →</AppLink>
+              </div>
+            </div>
+            <div className="dashboard-card">
+              <div className="dashboard-card-icon" aria-hidden="true">◔</div>
+              <div>
+                <h2>Analytics</h2>
+                <p>Track completion rates, hardest problems, topic failure rates, and score distribution.</p>
+                <AppLink className="text-link dashboard-action" to="/admin/analytics">View analytics →</AppLink>
               </div>
             </div>
           </div>

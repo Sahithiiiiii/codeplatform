@@ -1,6 +1,7 @@
 import { submissionWorker } from "./execution/submissionworker.js";
 import { customRunWorker } from "./execution/customrunworker.js";
 import { maintenanceWorker } from "./execution/maintenanceworker.js";
+import { analyticsWorker } from "./execution/analyticsworker.js";
 import { scheduleMaintenanceJobs } from "./queues/maintenancequeue.js";
 import { redis } from "./config/redis.js";
 import { pgPool, prisma } from "./config/prisma.js";
@@ -20,6 +21,10 @@ maintenanceWorker.on("ready", () => {
   void scheduleMaintenanceJobs().catch((error) => {
     console.error("Failed to schedule maintenance jobs:", error);
   });
+});
+
+analyticsWorker.on("ready", () => {
+  console.log("Analytics worker connected to Redis and ready for jobs");
 });
 
 submissionWorker.on("error", (error) => {
@@ -42,6 +47,7 @@ async function shutdown() {
     await submissionWorker.close();
     await customRunWorker.close();
     await maintenanceWorker.close();
+    await analyticsWorker.close();
     await redis.quit();
     await prisma.$disconnect();
     await pgPool.end();

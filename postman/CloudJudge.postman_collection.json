@@ -1,0 +1,172 @@
+{
+  "info": {
+    "name": "CloudJudge API",
+    "description": "Complete API collection covering Auth, Problems, Topics, Assessments, Leaderboards, Submissions, Custom Runs, and Analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "problemId", "value": "" },
+    { "key": "assessmentId", "value": "" },
+    { "key": "submissionId", "value": "" },
+    { "key": "runId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Candidate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Candidate\",\n  \"email\": \"candidate@example.com\",\n  \"password\": \"StrongPass123!\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"candidate@example.com\",\n  \"password\": \"StrongPass123!\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Problems & Topics",
+      "item": [
+        {
+          "name": "List Topics",
+          "request": { "method": "GET", "url": "{{baseUrl}}/topics" }
+        },
+        {
+          "name": "List Problems",
+          "request": { "method": "GET", "url": "{{baseUrl}}/problems?page=1&limit=20" }
+        },
+        {
+          "name": "Get Problem Details",
+          "request": { "method": "GET", "url": "{{baseUrl}}/problems/{{problemId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Assessments & Leaderboards",
+      "item": [
+        {
+          "name": "List Published Assessments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/assessments"
+          }
+        },
+        {
+          "name": "Join Assessment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/assessments/{{assessmentId}}/join"
+          }
+        },
+        {
+          "name": "Start Assessment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/assessments/{{assessmentId}}/start"
+          }
+        },
+        {
+          "name": "Get Leaderboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/assessments/{{assessmentId}}/leaderboard"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Submissions & Custom Runs",
+      "item": [
+        {
+          "name": "Create Submission",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"problemId\": \"{{problemId}}\",\n  \"language\": \"PYTHON\",\n  \"sourceCode\": \"print(input())\\n\"\n}" },
+            "url": "{{baseUrl}}/submissions"
+          }
+        },
+        {
+          "name": "List Submissions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/submissions?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Create Custom Run",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"language\": \"PYTHON\",\n  \"sourceCode\": \"print(input().upper())\\n\",\n  \"stdin\": \"cloudjudge\"\n}" },
+            "url": "{{baseUrl}}/runs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics & Recommendations",
+      "item": [
+        {
+          "name": "Candidate Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/analytics/me"
+          }
+        },
+        {
+          "name": "Candidate Recommendations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/analytics/recommendations?limit=6"
+          }
+        },
+        {
+          "name": "Admin Platform Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/analytics/admin"
+          }
+        }
+      ]
+    }
+  ]
+}

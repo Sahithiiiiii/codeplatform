@@ -2,6 +2,12 @@ import { apiRequest } from './client'
 
 export type ProblemDifficulty = 'EASY' | 'MEDIUM' | 'HARD'
 
+export interface ProblemTopicRef {
+  id: string
+  name: string
+  slug: string
+}
+
 export interface ProblemSummary {
   id: string
   title: string
@@ -11,6 +17,7 @@ export interface ProblemSummary {
   timeLimitMs: number
   memoryLimitMb: number
   createdAt: string
+  topics?: ProblemTopicRef[]
 }
 
 export interface ProblemTestCaseInput {
@@ -29,6 +36,10 @@ export interface ProblemTestCaseDetails extends ProblemTestCaseInput {
 }
 
 export interface ProblemDetails extends Omit<ProblemSummary, 'createdAt'> {
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Partial<Record<'PYTHON' | 'JAVA' | 'CPP', string>> | null
   testCases: Array<{
     id: string
     input: string
@@ -38,6 +49,10 @@ export interface ProblemDetails extends Omit<ProblemSummary, 'createdAt'> {
 }
 
 export interface AdminProblemDetails extends Omit<ProblemSummary, 'createdAt'> {
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Partial<Record<'PYTHON' | 'JAVA' | 'CPP', string>> | null
   testCases: ProblemTestCaseDetails[]
 }
 
@@ -45,6 +60,11 @@ export interface ProblemInput {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Partial<Record<'PYTHON' | 'JAVA' | 'CPP', string>> | null
+  topicIds?: string[]
   difficulty: ProblemDifficulty
   timeLimitMs: number
   memoryLimitMb: number
@@ -85,6 +105,7 @@ export const problemsApi = {
       page?: number
       limit?: number
       difficulty?: ProblemDifficulty
+      topic?: string
       search?: string
     },
     token: string,
@@ -96,6 +117,7 @@ export const problemsApi = {
     if (query.page) params.set('page', String(query.page))
     if (query.limit) params.set('limit', String(query.limit))
     if (query.difficulty) params.set('difficulty', query.difficulty)
+    if (query.topic) params.set('topic', query.topic)
     if (query.search?.trim()) params.set('search', query.search.trim())
     const qs = params.toString()
     const response = await apiRequest<ProblemListResponse>(

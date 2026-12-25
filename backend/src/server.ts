@@ -13,6 +13,8 @@ import problemRoutes from "./routes/problemroutes.js";
 import assessmentRoutes from "./routes/assessmentroutes.js";
 import submissionRoutes from "./routes/submissionroutes.js";
 import customRunRoutes from "./routes/customrunroutes.js";
+import topicRoutes from "./routes/topicroutes.js";
+import analyticsRoutes from "./routes/analyticsroutes.js";
 
 export function createApp() {
   const app = express();
@@ -52,6 +54,8 @@ export function createApp() {
   app.use("/api/assessments", assessmentRoutes);
   app.use("/api/submissions", submissionRoutes);
   app.use("/api/runs", customRunRoutes);
+  app.use("/api/topics", topicRoutes);
+  app.use("/api/analytics", analyticsRoutes);
 
   app.use("/api", notFoundHandler);
   app.use(errorHandler);

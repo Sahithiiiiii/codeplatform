@@ -6,8 +6,14 @@ import {
   createCustomRun,
   getCustomRunForUser
 } from "../services/customrunservice.js";
+import { customRunQueue } from "../queues/customrunqueue.js";
+import { checkQueueAdmission, parseMaxQueueDepth } from "../config/admission.js";
 
 const customRunIdSchema = z.string().uuid();
+const maxCustomRunQueueDepth = parseMaxQueueDepth(
+  process.env.MAX_CUSTOM_RUN_QUEUE_DEPTH,
+  200
+);
 
 export async function createCustomRunController(
   req: Request,
@@ -31,6 +37,28 @@ export async function createCustomRunController(
   }
 
   try {
+    try {
+      const admission = await checkQueueAdmission(
+        customRunQueue,
+        maxCustomRunQueueDepth,
+        5
+      );
+      if (!admission.allowed) {
+        res.setHeader("Retry-After", String(admission.retryAfterSec));
+        return res.status(429).json({
+          success: false,
+          message: "Custom-run queue is currently at capacity. Please retry shortly."
+        });
+      }
+    } catch (queueError) {
+      console.error("Custom-run queue admission check failed:", queueError);
+      res.setHeader("Retry-After", "5");
+      return res.status(503).json({
+        success: false,
+        message: "Custom-run execution queue is temporarily unavailable"
+      });
+    }
+
     const run = await createCustomRun(validation.data, req.auth.userId);
 
     return res.status(202).json({

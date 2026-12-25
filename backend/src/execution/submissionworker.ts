@@ -5,6 +5,7 @@ import { getExecutor } from "../execution/executordispatcher.js";
 import { evaluateExecution } from "../execution/evaluator.js";
 import type { SupportedLanguage } from "../execution/executiontypes.js";
 import { persistSubmissionEvaluation } from "../services/scoringservice.js";
+import { enqueueCandidateAnalytics } from "../queues/analyticsqueue.js";
 
 const STALE_RUNNING_MS = 120_000;
 
@@ -116,6 +117,14 @@ export const submissionWorker = new Worker(
         submissionId,
         evaluation
       );
+
+      // Background analytics update; never fail a completed submission if enqueueing fails.
+      void enqueueCandidateAnalytics(submission.userId).catch((analyticsError) => {
+        console.error(
+          `Failed to enqueue analytics for user ${submission.userId}:`,
+          analyticsError
+        );
+      });
 
       console.log(
         `Submission ${submissionId}: ${evaluation.verdict}` +
