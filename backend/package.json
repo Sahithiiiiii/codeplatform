@@ -13,6 +13,7 @@
     "worker:start": "node dist/worker.js",
     "reset:admin": "tsx src/scripts/resetadminpassword.ts",
     "seed:topics": "tsx src/scripts/seedtopics.ts",
+    "seed:demo": "tsx src/scripts/seeddemo.ts",
     "test": "node --import tsx --test test/*.test.ts"
 
   },

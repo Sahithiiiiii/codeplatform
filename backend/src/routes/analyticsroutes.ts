@@ -5,7 +5,7 @@ import {
   getAdminPlatformAnalytics,
   getCandidateAnalytics
 } from "../services/analyticsservice.js";
-import { getCandidateRecommendations } from "../services/recommendationservice.js";
+import { getHybridCandidateRecommendations } from "../services/airecommendationservice.js";
 
 const router = Router();
 
@@ -28,11 +28,11 @@ router.get(
     try {
       const userId = req.auth!.userId;
       const limit = req.query.limit ? Number(req.query.limit) : 6;
-      const recommendations = await getCandidateRecommendations(
+      const result = await getHybridCandidateRecommendations(
         userId,
         Number.isFinite(limit) ? limit : 6
       );
-      return res.status(200).json({ recommendations });
+      return res.status(200).json(result);
     } catch (error) {
       console.error("Recommendations error:", error);
       return res.status(500).json({ message: "Unable to load recommendations" });

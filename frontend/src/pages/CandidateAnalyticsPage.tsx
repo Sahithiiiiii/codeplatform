@@ -28,6 +28,9 @@ export function CandidateAnalyticsPage() {
   const { user, token, logout } = useAuth()
   const [analytics, setAnalytics] = useState<CandidateAnalytics | null>(null)
   const [recommendations, setRecommendations] = useState<ProblemRecommendation[]>([])
+  const [recEngine, setRecEngine] = useState<'ai' | 'rule-based'>('rule-based')
+  const [recModel, setRecModel] = useState<string | null>(null)
+  const [weeklyFocus, setWeeklyFocus] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -38,10 +41,13 @@ export function CandidateAnalyticsPage() {
       analyticsApi.getCandidateAnalytics(token),
       analyticsApi.getRecommendations(token, 6),
     ])
-      .then(([stats, recs]) => {
+      .then(([stats, recRes]) => {
         if (!active) return
         setAnalytics(stats)
-        setRecommendations(recs)
+        setRecommendations(recRes.recommendations)
+        setRecEngine(recRes.engine)
+        setRecModel(recRes.model)
+        setWeeklyFocus(recRes.weeklyFocus)
       })
       .catch((cause: unknown) => {
         if (active) {
@@ -181,7 +187,19 @@ export function CandidateAnalyticsPage() {
             </div>
 
             <div className="dashboard-card" style={{ display: 'block' }}>
-              <h2 style={{ marginBottom: '0.75rem' }}>Recommended Next Problems</h2>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
+                <h2 style={{ margin: 0 }}>Recommended Next Problems</h2>
+                <span className="status-badge">
+                  {recEngine === 'ai'
+                    ? `AI Coach${recModel ? ` · ${recModel}` : ''}`
+                    : 'Rule-based Coach'}
+                </span>
+              </div>
+              {weeklyFocus && (
+                <p style={{ margin: '0 0 1rem', padding: '0.65rem 0.9rem', borderRadius: '8px', background: 'rgba(37, 99, 235, 0.08)' }}>
+                  <strong>Weekly Focus:</strong> {weeklyFocus}
+                </p>
+              )}
               {recommendations.length === 0 ? (
                 <p>No unsolved problems remaining. Great work!</p>
               ) : (
@@ -206,6 +224,11 @@ export function CandidateAnalyticsPage() {
                           <span className="status-badge">{CATEGORY_LABEL[rec.category]}</span>
                         </div>
                         <p style={{ margin: 0, fontSize: '0.9rem' }}>{rec.reason}</p>
+                        {rec.studyTip && (
+                          <p style={{ margin: '0.25rem 0 0', fontSize: '0.82rem', opacity: 0.8 }}>
+                            <strong>Tip:</strong> {rec.studyTip}
+                          </p>
+                        )}
                       </div>
                       <AppLink className="button button-secondary" to={`/candidate/practice/${rec.problem.id}`}>
                         Solve →

@@ -63,6 +63,14 @@ export interface ProblemRecommendation {
   matchedTopic: string | null
   score: number
   reason: string
+  studyTip?: string | null
+}
+
+export interface RecommendationsResponse {
+  engine: 'ai' | 'rule-based'
+  model: string | null
+  weeklyFocus: string | null
+  recommendations: ProblemRecommendation[]
 }
 
 export interface AdminPlatformAnalytics {
@@ -117,13 +125,12 @@ export const analyticsApi = {
     return apiRequest<CandidateAnalytics>('/analytics/me', {}, token)
   },
 
-  async getRecommendations(token: string, limit = 6): Promise<ProblemRecommendation[]> {
-    const res = await apiRequest<{ recommendations: ProblemRecommendation[] }>(
+  async getRecommendations(token: string, limit = 6): Promise<RecommendationsResponse> {
+    return apiRequest<RecommendationsResponse>(
       `/analytics/recommendations?limit=${encodeURIComponent(String(limit))}`,
       {},
       token,
     )
-    return res.recommendations
   },
 
   async getAdminAnalytics(token: string): Promise<AdminPlatformAnalytics> {
