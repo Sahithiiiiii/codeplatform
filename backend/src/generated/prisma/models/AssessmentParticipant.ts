@@ -40,6 +40,7 @@ export type AssessmentParticipantMinAggregateOutputType = {
   userId: string | null
   status: $Enums.ParticipationStatus | null
   totalScore: number | null
+  lastAcceptedAt: Date | null
   startedAt: Date | null
   submittedAt: Date | null
   createdAt: Date | null
@@ -52,6 +53,7 @@ export type AssessmentParticipantMaxAggregateOutputType = {
   userId: string | null
   status: $Enums.ParticipationStatus | null
   totalScore: number | null
+  lastAcceptedAt: Date | null
   startedAt: Date | null
   submittedAt: Date | null
   createdAt: Date | null
@@ -64,6 +66,7 @@ export type AssessmentParticipantCountAggregateOutputType = {
   userId: number
   status: number
   totalScore: number
+  lastAcceptedAt: number
   startedAt: number
   submittedAt: number
   createdAt: number
@@ -86,6 +89,7 @@ export type AssessmentParticipantMinAggregateInputType = {
   userId?: true
   status?: true
   totalScore?: true
+  lastAcceptedAt?: true
   startedAt?: true
   submittedAt?: true
   createdAt?: true
@@ -98,6 +102,7 @@ export type AssessmentParticipantMaxAggregateInputType = {
   userId?: true
   status?: true
   totalScore?: true
+  lastAcceptedAt?: true
   startedAt?: true
   submittedAt?: true
   createdAt?: true
@@ -110,6 +115,7 @@ export type AssessmentParticipantCountAggregateInputType = {
   userId?: true
   status?: true
   totalScore?: true
+  lastAcceptedAt?: true
   startedAt?: true
   submittedAt?: true
   createdAt?: true
@@ -209,6 +215,7 @@ export type AssessmentParticipantGroupByOutputType = {
   userId: string
   status: $Enums.ParticipationStatus
   totalScore: number
+  lastAcceptedAt: Date | null
   startedAt: Date | null
   submittedAt: Date | null
   createdAt: Date
@@ -244,6 +251,7 @@ export type AssessmentParticipantWhereInput = {
   userId?: Prisma.StringFilter<"AssessmentParticipant"> | string
   status?: Prisma.EnumParticipationStatusFilter<"AssessmentParticipant"> | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFilter<"AssessmentParticipant"> | number
+  lastAcceptedAt?: Prisma.DateTimeNullableFilter<"AssessmentParticipant"> | Date | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"AssessmentParticipant"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableFilter<"AssessmentParticipant"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AssessmentParticipant"> | Date | string
@@ -251,6 +259,7 @@ export type AssessmentParticipantWhereInput = {
   assessment?: Prisma.XOR<Prisma.AssessmentScalarRelationFilter, Prisma.AssessmentWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   submissions?: Prisma.SubmissionListRelationFilter
+  solves?: Prisma.AssessmentSolveListRelationFilter
 }
 
 export type AssessmentParticipantOrderByWithRelationInput = {
@@ -259,6 +268,7 @@ export type AssessmentParticipantOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   totalScore?: Prisma.SortOrder
+  lastAcceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -266,6 +276,7 @@ export type AssessmentParticipantOrderByWithRelationInput = {
   assessment?: Prisma.AssessmentOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
   submissions?: Prisma.SubmissionOrderByRelationAggregateInput
+  solves?: Prisma.AssessmentSolveOrderByRelationAggregateInput
 }
 
 export type AssessmentParticipantWhereUniqueInput = Prisma.AtLeast<{
@@ -278,6 +289,7 @@ export type AssessmentParticipantWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.StringFilter<"AssessmentParticipant"> | string
   status?: Prisma.EnumParticipationStatusFilter<"AssessmentParticipant"> | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFilter<"AssessmentParticipant"> | number
+  lastAcceptedAt?: Prisma.DateTimeNullableFilter<"AssessmentParticipant"> | Date | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"AssessmentParticipant"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableFilter<"AssessmentParticipant"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AssessmentParticipant"> | Date | string
@@ -285,6 +297,7 @@ export type AssessmentParticipantWhereUniqueInput = Prisma.AtLeast<{
   assessment?: Prisma.XOR<Prisma.AssessmentScalarRelationFilter, Prisma.AssessmentWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   submissions?: Prisma.SubmissionListRelationFilter
+  solves?: Prisma.AssessmentSolveListRelationFilter
 }, "id" | "assessmentId_userId">
 
 export type AssessmentParticipantOrderByWithAggregationInput = {
@@ -293,6 +306,7 @@ export type AssessmentParticipantOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   totalScore?: Prisma.SortOrder
+  lastAcceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -313,6 +327,7 @@ export type AssessmentParticipantScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"AssessmentParticipant"> | string
   status?: Prisma.EnumParticipationStatusWithAggregatesFilter<"AssessmentParticipant"> | $Enums.ParticipationStatus
   totalScore?: Prisma.IntWithAggregatesFilter<"AssessmentParticipant"> | number
+  lastAcceptedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AssessmentParticipant"> | Date | string | null
   startedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AssessmentParticipant"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AssessmentParticipant"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AssessmentParticipant"> | Date | string
@@ -323,6 +338,7 @@ export type AssessmentParticipantCreateInput = {
   id?: string
   status?: $Enums.ParticipationStatus
   totalScore?: number
+  lastAcceptedAt?: Date | string | null
   startedAt?: Date | string | null
   submittedAt?: Date | string | null
   createdAt?: Date | string
@@ -330,6 +346,7 @@ export type AssessmentParticipantCreateInput = {
   assessment: Prisma.AssessmentCreateNestedOneWithoutParticipantsInput
   user: Prisma.UserCreateNestedOneWithoutParticipationsInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutParticipantInput
+  solves?: Prisma.AssessmentSolveCreateNestedManyWithoutParticipantInput
 }
 
 export type AssessmentParticipantUncheckedCreateInput = {
@@ -338,17 +355,20 @@ export type AssessmentParticipantUncheckedCreateInput = {
   userId: string
   status?: $Enums.ParticipationStatus
   totalScore?: number
+  lastAcceptedAt?: Date | string | null
   startedAt?: Date | string | null
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutParticipantInput
+  solves?: Prisma.AssessmentSolveUncheckedCreateNestedManyWithoutParticipantInput
 }
 
 export type AssessmentParticipantUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -356,6 +376,7 @@ export type AssessmentParticipantUpdateInput = {
   assessment?: Prisma.AssessmentUpdateOneRequiredWithoutParticipantsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutParticipationsNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutParticipantNestedInput
+  solves?: Prisma.AssessmentSolveUpdateManyWithoutParticipantNestedInput
 }
 
 export type AssessmentParticipantUncheckedUpdateInput = {
@@ -364,11 +385,13 @@ export type AssessmentParticipantUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutParticipantNestedInput
+  solves?: Prisma.AssessmentSolveUncheckedUpdateManyWithoutParticipantNestedInput
 }
 
 export type AssessmentParticipantCreateManyInput = {
@@ -377,6 +400,7 @@ export type AssessmentParticipantCreateManyInput = {
   userId: string
   status?: $Enums.ParticipationStatus
   totalScore?: number
+  lastAcceptedAt?: Date | string | null
   startedAt?: Date | string | null
   submittedAt?: Date | string | null
   createdAt?: Date | string
@@ -387,6 +411,7 @@ export type AssessmentParticipantUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -399,6 +424,7 @@ export type AssessmentParticipantUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -426,6 +452,7 @@ export type AssessmentParticipantCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   totalScore?: Prisma.SortOrder
+  lastAcceptedAt?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -442,6 +469,7 @@ export type AssessmentParticipantMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   totalScore?: Prisma.SortOrder
+  lastAcceptedAt?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -454,6 +482,7 @@ export type AssessmentParticipantMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   totalScore?: Prisma.SortOrder
+  lastAcceptedAt?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -462,6 +491,11 @@ export type AssessmentParticipantMinOrderByAggregateInput = {
 
 export type AssessmentParticipantSumOrderByAggregateInput = {
   totalScore?: Prisma.SortOrder
+}
+
+export type AssessmentParticipantScalarRelationFilter = {
+  is?: Prisma.AssessmentParticipantWhereInput
+  isNot?: Prisma.AssessmentParticipantWhereInput
 }
 
 export type AssessmentParticipantNullableScalarRelationFilter = {
@@ -557,6 +591,20 @@ export type EnumParticipationStatusFieldUpdateOperationsInput = {
   set?: $Enums.ParticipationStatus
 }
 
+export type AssessmentParticipantCreateNestedOneWithoutSolvesInput = {
+  create?: Prisma.XOR<Prisma.AssessmentParticipantCreateWithoutSolvesInput, Prisma.AssessmentParticipantUncheckedCreateWithoutSolvesInput>
+  connectOrCreate?: Prisma.AssessmentParticipantCreateOrConnectWithoutSolvesInput
+  connect?: Prisma.AssessmentParticipantWhereUniqueInput
+}
+
+export type AssessmentParticipantUpdateOneRequiredWithoutSolvesNestedInput = {
+  create?: Prisma.XOR<Prisma.AssessmentParticipantCreateWithoutSolvesInput, Prisma.AssessmentParticipantUncheckedCreateWithoutSolvesInput>
+  connectOrCreate?: Prisma.AssessmentParticipantCreateOrConnectWithoutSolvesInput
+  upsert?: Prisma.AssessmentParticipantUpsertWithoutSolvesInput
+  connect?: Prisma.AssessmentParticipantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AssessmentParticipantUpdateToOneWithWhereWithoutSolvesInput, Prisma.AssessmentParticipantUpdateWithoutSolvesInput>, Prisma.AssessmentParticipantUncheckedUpdateWithoutSolvesInput>
+}
+
 export type AssessmentParticipantCreateNestedOneWithoutSubmissionsInput = {
   create?: Prisma.XOR<Prisma.AssessmentParticipantCreateWithoutSubmissionsInput, Prisma.AssessmentParticipantUncheckedCreateWithoutSubmissionsInput>
   connectOrCreate?: Prisma.AssessmentParticipantCreateOrConnectWithoutSubmissionsInput
@@ -577,12 +625,14 @@ export type AssessmentParticipantCreateWithoutUserInput = {
   id?: string
   status?: $Enums.ParticipationStatus
   totalScore?: number
+  lastAcceptedAt?: Date | string | null
   startedAt?: Date | string | null
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   assessment: Prisma.AssessmentCreateNestedOneWithoutParticipantsInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutParticipantInput
+  solves?: Prisma.AssessmentSolveCreateNestedManyWithoutParticipantInput
 }
 
 export type AssessmentParticipantUncheckedCreateWithoutUserInput = {
@@ -590,11 +640,13 @@ export type AssessmentParticipantUncheckedCreateWithoutUserInput = {
   assessmentId: string
   status?: $Enums.ParticipationStatus
   totalScore?: number
+  lastAcceptedAt?: Date | string | null
   startedAt?: Date | string | null
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutParticipantInput
+  solves?: Prisma.AssessmentSolveUncheckedCreateNestedManyWithoutParticipantInput
 }
 
 export type AssessmentParticipantCreateOrConnectWithoutUserInput = {
@@ -632,6 +684,7 @@ export type AssessmentParticipantScalarWhereInput = {
   userId?: Prisma.StringFilter<"AssessmentParticipant"> | string
   status?: Prisma.EnumParticipationStatusFilter<"AssessmentParticipant"> | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFilter<"AssessmentParticipant"> | number
+  lastAcceptedAt?: Prisma.DateTimeNullableFilter<"AssessmentParticipant"> | Date | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"AssessmentParticipant"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableFilter<"AssessmentParticipant"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AssessmentParticipant"> | Date | string
@@ -642,12 +695,14 @@ export type AssessmentParticipantCreateWithoutAssessmentInput = {
   id?: string
   status?: $Enums.ParticipationStatus
   totalScore?: number
+  lastAcceptedAt?: Date | string | null
   startedAt?: Date | string | null
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutParticipationsInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutParticipantInput
+  solves?: Prisma.AssessmentSolveCreateNestedManyWithoutParticipantInput
 }
 
 export type AssessmentParticipantUncheckedCreateWithoutAssessmentInput = {
@@ -655,11 +710,13 @@ export type AssessmentParticipantUncheckedCreateWithoutAssessmentInput = {
   userId: string
   status?: $Enums.ParticipationStatus
   totalScore?: number
+  lastAcceptedAt?: Date | string | null
   startedAt?: Date | string | null
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutParticipantInput
+  solves?: Prisma.AssessmentSolveUncheckedCreateNestedManyWithoutParticipantInput
 }
 
 export type AssessmentParticipantCreateOrConnectWithoutAssessmentInput = {
@@ -688,16 +745,90 @@ export type AssessmentParticipantUpdateManyWithWhereWithoutAssessmentInput = {
   data: Prisma.XOR<Prisma.AssessmentParticipantUpdateManyMutationInput, Prisma.AssessmentParticipantUncheckedUpdateManyWithoutAssessmentInput>
 }
 
-export type AssessmentParticipantCreateWithoutSubmissionsInput = {
+export type AssessmentParticipantCreateWithoutSolvesInput = {
   id?: string
   status?: $Enums.ParticipationStatus
   totalScore?: number
+  lastAcceptedAt?: Date | string | null
   startedAt?: Date | string | null
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   assessment: Prisma.AssessmentCreateNestedOneWithoutParticipantsInput
   user: Prisma.UserCreateNestedOneWithoutParticipationsInput
+  submissions?: Prisma.SubmissionCreateNestedManyWithoutParticipantInput
+}
+
+export type AssessmentParticipantUncheckedCreateWithoutSolvesInput = {
+  id?: string
+  assessmentId: string
+  userId: string
+  status?: $Enums.ParticipationStatus
+  totalScore?: number
+  lastAcceptedAt?: Date | string | null
+  startedAt?: Date | string | null
+  submittedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutParticipantInput
+}
+
+export type AssessmentParticipantCreateOrConnectWithoutSolvesInput = {
+  where: Prisma.AssessmentParticipantWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssessmentParticipantCreateWithoutSolvesInput, Prisma.AssessmentParticipantUncheckedCreateWithoutSolvesInput>
+}
+
+export type AssessmentParticipantUpsertWithoutSolvesInput = {
+  update: Prisma.XOR<Prisma.AssessmentParticipantUpdateWithoutSolvesInput, Prisma.AssessmentParticipantUncheckedUpdateWithoutSolvesInput>
+  create: Prisma.XOR<Prisma.AssessmentParticipantCreateWithoutSolvesInput, Prisma.AssessmentParticipantUncheckedCreateWithoutSolvesInput>
+  where?: Prisma.AssessmentParticipantWhereInput
+}
+
+export type AssessmentParticipantUpdateToOneWithWhereWithoutSolvesInput = {
+  where?: Prisma.AssessmentParticipantWhereInput
+  data: Prisma.XOR<Prisma.AssessmentParticipantUpdateWithoutSolvesInput, Prisma.AssessmentParticipantUncheckedUpdateWithoutSolvesInput>
+}
+
+export type AssessmentParticipantUpdateWithoutSolvesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
+  totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assessment?: Prisma.AssessmentUpdateOneRequiredWithoutParticipantsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutParticipationsNestedInput
+  submissions?: Prisma.SubmissionUpdateManyWithoutParticipantNestedInput
+}
+
+export type AssessmentParticipantUncheckedUpdateWithoutSolvesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
+  totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutParticipantNestedInput
+}
+
+export type AssessmentParticipantCreateWithoutSubmissionsInput = {
+  id?: string
+  status?: $Enums.ParticipationStatus
+  totalScore?: number
+  lastAcceptedAt?: Date | string | null
+  startedAt?: Date | string | null
+  submittedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assessment: Prisma.AssessmentCreateNestedOneWithoutParticipantsInput
+  user: Prisma.UserCreateNestedOneWithoutParticipationsInput
+  solves?: Prisma.AssessmentSolveCreateNestedManyWithoutParticipantInput
 }
 
 export type AssessmentParticipantUncheckedCreateWithoutSubmissionsInput = {
@@ -706,10 +837,12 @@ export type AssessmentParticipantUncheckedCreateWithoutSubmissionsInput = {
   userId: string
   status?: $Enums.ParticipationStatus
   totalScore?: number
+  lastAcceptedAt?: Date | string | null
   startedAt?: Date | string | null
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  solves?: Prisma.AssessmentSolveUncheckedCreateNestedManyWithoutParticipantInput
 }
 
 export type AssessmentParticipantCreateOrConnectWithoutSubmissionsInput = {
@@ -732,12 +865,14 @@ export type AssessmentParticipantUpdateWithoutSubmissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assessment?: Prisma.AssessmentUpdateOneRequiredWithoutParticipantsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutParticipationsNestedInput
+  solves?: Prisma.AssessmentSolveUpdateManyWithoutParticipantNestedInput
 }
 
 export type AssessmentParticipantUncheckedUpdateWithoutSubmissionsInput = {
@@ -746,10 +881,12 @@ export type AssessmentParticipantUncheckedUpdateWithoutSubmissionsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  solves?: Prisma.AssessmentSolveUncheckedUpdateManyWithoutParticipantNestedInput
 }
 
 export type AssessmentParticipantCreateManyUserInput = {
@@ -757,6 +894,7 @@ export type AssessmentParticipantCreateManyUserInput = {
   assessmentId: string
   status?: $Enums.ParticipationStatus
   totalScore?: number
+  lastAcceptedAt?: Date | string | null
   startedAt?: Date | string | null
   submittedAt?: Date | string | null
   createdAt?: Date | string
@@ -767,12 +905,14 @@ export type AssessmentParticipantUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assessment?: Prisma.AssessmentUpdateOneRequiredWithoutParticipantsNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutParticipantNestedInput
+  solves?: Prisma.AssessmentSolveUpdateManyWithoutParticipantNestedInput
 }
 
 export type AssessmentParticipantUncheckedUpdateWithoutUserInput = {
@@ -780,11 +920,13 @@ export type AssessmentParticipantUncheckedUpdateWithoutUserInput = {
   assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutParticipantNestedInput
+  solves?: Prisma.AssessmentSolveUncheckedUpdateManyWithoutParticipantNestedInput
 }
 
 export type AssessmentParticipantUncheckedUpdateManyWithoutUserInput = {
@@ -792,6 +934,7 @@ export type AssessmentParticipantUncheckedUpdateManyWithoutUserInput = {
   assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -803,6 +946,7 @@ export type AssessmentParticipantCreateManyAssessmentInput = {
   userId: string
   status?: $Enums.ParticipationStatus
   totalScore?: number
+  lastAcceptedAt?: Date | string | null
   startedAt?: Date | string | null
   submittedAt?: Date | string | null
   createdAt?: Date | string
@@ -813,12 +957,14 @@ export type AssessmentParticipantUpdateWithoutAssessmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutParticipationsNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutParticipantNestedInput
+  solves?: Prisma.AssessmentSolveUpdateManyWithoutParticipantNestedInput
 }
 
 export type AssessmentParticipantUncheckedUpdateWithoutAssessmentInput = {
@@ -826,11 +972,13 @@ export type AssessmentParticipantUncheckedUpdateWithoutAssessmentInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutParticipantNestedInput
+  solves?: Prisma.AssessmentSolveUncheckedUpdateManyWithoutParticipantNestedInput
 }
 
 export type AssessmentParticipantUncheckedUpdateManyWithoutAssessmentInput = {
@@ -838,6 +986,7 @@ export type AssessmentParticipantUncheckedUpdateManyWithoutAssessmentInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumParticipationStatusFieldUpdateOperationsInput | $Enums.ParticipationStatus
   totalScore?: Prisma.IntFieldUpdateOperationsInput | number
+  lastAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -851,10 +1000,12 @@ export type AssessmentParticipantUncheckedUpdateManyWithoutAssessmentInput = {
 
 export type AssessmentParticipantCountOutputType = {
   submissions: number
+  solves: number
 }
 
 export type AssessmentParticipantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   submissions?: boolean | AssessmentParticipantCountOutputTypeCountSubmissionsArgs
+  solves?: boolean | AssessmentParticipantCountOutputTypeCountSolvesArgs
 }
 
 /**
@@ -874,6 +1025,13 @@ export type AssessmentParticipantCountOutputTypeCountSubmissionsArgs<ExtArgs ext
   where?: Prisma.SubmissionWhereInput
 }
 
+/**
+ * AssessmentParticipantCountOutputType without action
+ */
+export type AssessmentParticipantCountOutputTypeCountSolvesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssessmentSolveWhereInput
+}
+
 
 export type AssessmentParticipantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -881,6 +1039,7 @@ export type AssessmentParticipantSelect<ExtArgs extends runtime.Types.Extensions
   userId?: boolean
   status?: boolean
   totalScore?: boolean
+  lastAcceptedAt?: boolean
   startedAt?: boolean
   submittedAt?: boolean
   createdAt?: boolean
@@ -888,6 +1047,7 @@ export type AssessmentParticipantSelect<ExtArgs extends runtime.Types.Extensions
   assessment?: boolean | Prisma.AssessmentDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   submissions?: boolean | Prisma.AssessmentParticipant$submissionsArgs<ExtArgs>
+  solves?: boolean | Prisma.AssessmentParticipant$solvesArgs<ExtArgs>
   _count?: boolean | Prisma.AssessmentParticipantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["assessmentParticipant"]>
 
@@ -897,6 +1057,7 @@ export type AssessmentParticipantSelectCreateManyAndReturn<ExtArgs extends runti
   userId?: boolean
   status?: boolean
   totalScore?: boolean
+  lastAcceptedAt?: boolean
   startedAt?: boolean
   submittedAt?: boolean
   createdAt?: boolean
@@ -911,6 +1072,7 @@ export type AssessmentParticipantSelectUpdateManyAndReturn<ExtArgs extends runti
   userId?: boolean
   status?: boolean
   totalScore?: boolean
+  lastAcceptedAt?: boolean
   startedAt?: boolean
   submittedAt?: boolean
   createdAt?: boolean
@@ -925,17 +1087,19 @@ export type AssessmentParticipantSelectScalar = {
   userId?: boolean
   status?: boolean
   totalScore?: boolean
+  lastAcceptedAt?: boolean
   startedAt?: boolean
   submittedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AssessmentParticipantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "assessmentId" | "userId" | "status" | "totalScore" | "startedAt" | "submittedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["assessmentParticipant"]>
+export type AssessmentParticipantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "assessmentId" | "userId" | "status" | "totalScore" | "lastAcceptedAt" | "startedAt" | "submittedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["assessmentParticipant"]>
 export type AssessmentParticipantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assessment?: boolean | Prisma.AssessmentDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   submissions?: boolean | Prisma.AssessmentParticipant$submissionsArgs<ExtArgs>
+  solves?: boolean | Prisma.AssessmentParticipant$solvesArgs<ExtArgs>
   _count?: boolean | Prisma.AssessmentParticipantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AssessmentParticipantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -953,6 +1117,7 @@ export type $AssessmentParticipantPayload<ExtArgs extends runtime.Types.Extensio
     assessment: Prisma.$AssessmentPayload<ExtArgs>
     user: Prisma.$UserPayload<ExtArgs>
     submissions: Prisma.$SubmissionPayload<ExtArgs>[]
+    solves: Prisma.$AssessmentSolvePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -960,6 +1125,7 @@ export type $AssessmentParticipantPayload<ExtArgs extends runtime.Types.Extensio
     userId: string
     status: $Enums.ParticipationStatus
     totalScore: number
+    lastAcceptedAt: Date | null
     startedAt: Date | null
     submittedAt: Date | null
     createdAt: Date
@@ -1361,6 +1527,7 @@ export interface Prisma__AssessmentParticipantClient<T, Null = never, ExtArgs ex
   assessment<T extends Prisma.AssessmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssessmentDefaultArgs<ExtArgs>>): Prisma.Prisma__AssessmentClient<runtime.Types.Result.GetResult<Prisma.$AssessmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   submissions<T extends Prisma.AssessmentParticipant$submissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssessmentParticipant$submissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  solves<T extends Prisma.AssessmentParticipant$solvesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssessmentParticipant$solvesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentSolvePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1395,6 +1562,7 @@ export interface AssessmentParticipantFieldRefs {
   readonly userId: Prisma.FieldRef<"AssessmentParticipant", 'String'>
   readonly status: Prisma.FieldRef<"AssessmentParticipant", 'ParticipationStatus'>
   readonly totalScore: Prisma.FieldRef<"AssessmentParticipant", 'Int'>
+  readonly lastAcceptedAt: Prisma.FieldRef<"AssessmentParticipant", 'DateTime'>
   readonly startedAt: Prisma.FieldRef<"AssessmentParticipant", 'DateTime'>
   readonly submittedAt: Prisma.FieldRef<"AssessmentParticipant", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"AssessmentParticipant", 'DateTime'>
@@ -1821,6 +1989,30 @@ export type AssessmentParticipant$submissionsArgs<ExtArgs extends runtime.Types.
   take?: number
   skip?: number
   distinct?: Prisma.SubmissionScalarFieldEnum | Prisma.SubmissionScalarFieldEnum[]
+}
+
+/**
+ * AssessmentParticipant.solves
+ */
+export type AssessmentParticipant$solvesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssessmentSolve
+   */
+  select?: Prisma.AssessmentSolveSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssessmentSolve
+   */
+  omit?: Prisma.AssessmentSolveOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssessmentSolveInclude<ExtArgs> | null
+  where?: Prisma.AssessmentSolveWhereInput
+  orderBy?: Prisma.AssessmentSolveOrderByWithRelationInput | Prisma.AssessmentSolveOrderByWithRelationInput[]
+  cursor?: Prisma.AssessmentSolveWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssessmentSolveScalarFieldEnum | Prisma.AssessmentSolveScalarFieldEnum[]
 }
 
 /**

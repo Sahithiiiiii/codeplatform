@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { problemsApi } from '../api/problems'
-import type { ProblemDetails, ProblemDifficulty, ProblemSummary } from '../api/problems'
+import type { AdminProblemDetails, ProblemDifficulty, ProblemSummary } from '../api/problems'
 import { useAuth } from '../auth/useAuth'
 import { AppLink } from '../components/AppLink'
 import { FormAlert } from '../components/FormAlert'
@@ -171,14 +171,14 @@ function ProblemList() {
 
 function ProblemDetailsView({ id, onBack }: { id: string; onBack: () => void }) {
   const { token, logout } = useAuth()
-  const [problem, setProblem] = useState<ProblemDetails | null>(null)
+  const [problem, setProblem] = useState<AdminProblemDetails | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!token) return
     let active = true
-    void problemsApi.get(id, token)
+    void problemsApi.getForAdmin(id, token)
       .then((result) => {
         if (active) setProblem(result)
       })
@@ -228,14 +228,19 @@ function ProblemDetailsView({ id, onBack }: { id: string; onBack: () => void }) 
               <div className="problem-description-content">{problem.description}</div>
             </article>
             <section className="problem-panel">
-              <h2>Visible test cases</h2>
+              <h2>Test cases ({problem.testCases.length})</h2>
               {problem.testCases.length === 0 ? (
-                <p className="problem-muted">There are no visible test cases.</p>
+                <p className="problem-muted">There are no test cases configured.</p>
               ) : (
                 <div className="visible-test-cases">
                   {problem.testCases.map((testCase) => (
                     <article className="visible-test-case" key={testCase.id}>
-                      <h3>Test case {testCase.position}</h3>
+                      <h3>
+                        Test case {testCase.position}{' '}
+                        <span className={`difficulty-badge ${testCase.isHidden ? 'difficulty-hard' : 'difficulty-easy'}`}>
+                          {testCase.isHidden ? 'Hidden' : 'Visible'}
+                        </span>
+                      </h3>
                       <div className="visible-case-values">
                         <div><span>Input</span><pre>{testCase.input}</pre></div>
                         <div><span>Expected output</span><pre>{testCase.expectedOutput}</pre></div>

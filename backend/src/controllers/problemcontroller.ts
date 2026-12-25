@@ -1,7 +1,11 @@
 
 import type { Request, Response } from "express";
 import { Prisma } from "../generated/prisma/client.js";
-import {createProblemSchema,updateProblemSchema} from "../validators/problemvalidator.js";
+import {
+    createProblemSchema,
+    problemListQuerySchema,
+    updateProblemSchema
+} from "../validators/problemvalidator.js";
 
 import {
     createProblem,
@@ -65,16 +69,26 @@ export async function createProblemController(
 }
 
 export async function getProblemsController(
-    _req: Request,
+    req: Request,
     res: Response
 ) {
+    const validation = problemListQuerySchema.safeParse(req.query);
+    if (!validation.success) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid problem query parameters",
+            errors: validation.error.issues
+        });
+    }
+
     try {
-        const problems = await getAllProblems();
+        const { problems, pagination } = await getAllProblems(validation.data);
 
         return res.status(200).json({
             success: true,
             count: problems.length,
-            problems
+            problems,
+            pagination
         });
     } catch (error) {
         console.error("Get problems error:", error);

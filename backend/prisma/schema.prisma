@@ -53,6 +53,13 @@ enum ParticipationStatus {
   TIMED_OUT
 }
 
+enum TopicProficiency {
+  INSUFFICIENT_DATA
+  WEAK
+  DEVELOPING
+  STRONG
+}
+
 model User {
   id           String   @id @default(uuid())
   name         String
@@ -64,17 +71,22 @@ model User {
   submissions        Submission[]
   createdAssessments Assessment[]            @relation("AssessmentCreator")
   participations     AssessmentParticipant[]
+  topicStats         CandidateTopicStat[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Problem {
-  id          String     @id @default(uuid())
-  title       String
-  slug        String     @unique
-  description String
-  difficulty  Difficulty
+  id           String     @id @default(uuid())
+  title        String
+  slug         String     @unique
+  description  String
+  inputFormat  String?
+  outputFormat String?
+  constraints  String?
+  starterCode  Json?
+  difficulty   Difficulty
 
   timeLimitMs   Int @default(2000)
   memoryLimitMb Int @default(256)
@@ -85,11 +97,71 @@ model Problem {
   testCases   TestCase[]
   submissions Submission[]
   assessments AssessmentProblem[]
+  solves      AssessmentSolve[]
+  topics      ProblemTopic[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([difficulty])
+}
+
+model Topic {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+
+  problems        ProblemTopic[]
+  prerequisites   TopicPrerequisite[]  @relation("TopicNeedsPrerequisite")
+  prerequisiteFor TopicPrerequisite[]  @relation("TopicIsPrerequisite")
+  candidateStats  CandidateTopicStat[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProblemTopic {
+  problemId String
+  topicId   String
+
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  topic   Topic   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([problemId, topicId])
+  @@index([topicId])
+}
+
+model TopicPrerequisite {
+  topicId        String
+  prerequisiteId String
+
+  topic        Topic @relation("TopicNeedsPrerequisite", fields: [topicId], references: [id], onDelete: Cascade)
+  prerequisite Topic @relation("TopicIsPrerequisite", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+
+  @@id([topicId, prerequisiteId])
+}
+
+model CandidateTopicStat {
+  id               String           @id @default(uuid())
+  userId           String
+  topicId          String
+  attempts         Int              @default(0)
+  acceptedCount    Int              @default(0)
+  wrongAnswerCount Int              @default(0)
+  solvedProblems   Int              @default(0)
+  easySolved       Int              @default(0)
+  mediumSolved     Int              @default(0)
+  hardSolved       Int              @default(0)
+  lastAttemptAt    DateTime?
+  proficiency      TopicProficiency @default(INSUFFICIENT_DATA)
+  updatedAt        DateTime         @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topicId])
+  @@index([userId, proficiency])
 }
 
 model TestCase {
@@ -119,6 +191,7 @@ model Assessment {
   problems     AssessmentProblem[]
   submissions  Submission[]
   participants AssessmentParticipant[]
+  solves       AssessmentSolve[]
 
   startsAt DateTime?
   endsAt   DateTime?
@@ -149,11 +222,13 @@ model AssessmentParticipant {
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   submissions Submission[]
+  solves      AssessmentSolve[]
 
-  status      ParticipationStatus @default(REGISTERED)
-  totalScore  Int                 @default(0)
-  startedAt   DateTime?
-  submittedAt DateTime?
+  status         ParticipationStatus @default(REGISTERED)
+  totalScore     Int                 @default(0)
+  lastAcceptedAt DateTime?
+  startedAt      DateTime?
+  submittedAt    DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -161,6 +236,24 @@ model AssessmentParticipant {
   @@unique([assessmentId, userId])
   @@index([userId, createdAt])
   @@index([assessmentId, totalScore])
+}
+
+model AssessmentSolve {
+  id            String   @id @default(uuid())
+  assessmentId  String
+  participantId String
+  problemId     String
+  submissionId  String   @unique
+  pointsAwarded Int
+  solvedAt      DateTime @default(now())
+
+  assessment  Assessment            @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  participant AssessmentParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  problem     Problem               @relation(fields: [problemId], references: [id], onDelete: Restrict)
+  submission  Submission            @relation(fields: [submissionId], references: [id], onDelete: Restrict)
+
+  @@unique([participantId, problemId])
+  @@index([assessmentId, solvedAt])
 }
 
 model Submission {
@@ -175,6 +268,7 @@ model Submission {
   problem     Problem                @relation(fields: [problemId], references: [id], onDelete: Restrict)
   assessment  Assessment?            @relation(fields: [assessmentId], references: [id], onDelete: SetNull)
   participant AssessmentParticipant? @relation(fields: [participantId], references: [id], onDelete: Restrict)
+  solveAward  AssessmentSolve?
 
   sourceCode String
   language   Language
@@ -195,4 +289,6 @@ model Submission {
   @@index([problemId, createdAt])
   @@index([status, createdAt])
   @@index([participantId, createdAt])
+  @@index([userId, assessmentId, problemId, verdict])
+  @@index([userId, verdict])
 }

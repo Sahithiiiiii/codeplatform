@@ -202,6 +202,7 @@ export type UserWhereInput = {
   submissions?: Prisma.SubmissionListRelationFilter
   createdAssessments?: Prisma.AssessmentListRelationFilter
   participations?: Prisma.AssessmentParticipantListRelationFilter
+  topicStats?: Prisma.CandidateTopicStatListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -216,6 +217,7 @@ export type UserOrderByWithRelationInput = {
   submissions?: Prisma.SubmissionOrderByRelationAggregateInput
   createdAssessments?: Prisma.AssessmentOrderByRelationAggregateInput
   participations?: Prisma.AssessmentParticipantOrderByRelationAggregateInput
+  topicStats?: Prisma.CandidateTopicStatOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -233,6 +235,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   submissions?: Prisma.SubmissionListRelationFilter
   createdAssessments?: Prisma.AssessmentListRelationFilter
   participations?: Prisma.AssessmentParticipantListRelationFilter
+  topicStats?: Prisma.CandidateTopicStatListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -273,6 +276,7 @@ export type UserCreateInput = {
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
   createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
   participations?: Prisma.AssessmentParticipantCreateNestedManyWithoutUserInput
+  topicStats?: Prisma.CandidateTopicStatCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -287,6 +291,7 @@ export type UserUncheckedCreateInput = {
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
   createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
   participations?: Prisma.AssessmentParticipantUncheckedCreateNestedManyWithoutUserInput
+  topicStats?: Prisma.CandidateTopicStatUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -301,6 +306,7 @@ export type UserUpdateInput = {
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
   createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
   participations?: Prisma.AssessmentParticipantUpdateManyWithoutUserNestedInput
+  topicStats?: Prisma.CandidateTopicStatUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -315,6 +321,7 @@ export type UserUncheckedUpdateInput = {
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
   createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
   participations?: Prisma.AssessmentParticipantUncheckedUpdateManyWithoutUserNestedInput
+  topicStats?: Prisma.CandidateTopicStatUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -408,6 +415,20 @@ export type UserUpdateOneRequiredWithoutCreatedProblemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedProblemsInput, Prisma.UserUpdateWithoutCreatedProblemsInput>, Prisma.UserUncheckedUpdateWithoutCreatedProblemsInput>
 }
 
+export type UserCreateNestedOneWithoutTopicStatsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTopicStatsInput, Prisma.UserUncheckedCreateWithoutTopicStatsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTopicStatsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutTopicStatsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTopicStatsInput, Prisma.UserUncheckedCreateWithoutTopicStatsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTopicStatsInput
+  upsert?: Prisma.UserUpsertWithoutTopicStatsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTopicStatsInput, Prisma.UserUpdateWithoutTopicStatsInput>, Prisma.UserUncheckedUpdateWithoutTopicStatsInput>
+}
+
 export type UserCreateNestedOneWithoutCreatedAssessmentsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedAssessmentsInput, Prisma.UserUncheckedCreateWithoutCreatedAssessmentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedAssessmentsInput
@@ -461,6 +482,7 @@ export type UserCreateWithoutCreatedProblemsInput = {
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
   createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
   participations?: Prisma.AssessmentParticipantCreateNestedManyWithoutUserInput
+  topicStats?: Prisma.CandidateTopicStatCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedProblemsInput = {
@@ -474,6 +496,7 @@ export type UserUncheckedCreateWithoutCreatedProblemsInput = {
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
   createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
   participations?: Prisma.AssessmentParticipantUncheckedCreateNestedManyWithoutUserInput
+  topicStats?: Prisma.CandidateTopicStatUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedProblemsInput = {
@@ -503,6 +526,7 @@ export type UserUpdateWithoutCreatedProblemsInput = {
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
   createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
   participations?: Prisma.AssessmentParticipantUpdateManyWithoutUserNestedInput
+  topicStats?: Prisma.CandidateTopicStatUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedProblemsInput = {
@@ -513,6 +537,79 @@ export type UserUncheckedUpdateWithoutCreatedProblemsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  participations?: Prisma.AssessmentParticipantUncheckedUpdateManyWithoutUserNestedInput
+  topicStats?: Prisma.CandidateTopicStatUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutTopicStatsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdProblems?: Prisma.ProblemCreateNestedManyWithoutCreatedByInput
+  submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  participations?: Prisma.AssessmentParticipantCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutTopicStatsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdProblems?: Prisma.ProblemUncheckedCreateNestedManyWithoutCreatedByInput
+  submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  participations?: Prisma.AssessmentParticipantUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutTopicStatsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTopicStatsInput, Prisma.UserUncheckedCreateWithoutTopicStatsInput>
+}
+
+export type UserUpsertWithoutTopicStatsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTopicStatsInput, Prisma.UserUncheckedUpdateWithoutTopicStatsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTopicStatsInput, Prisma.UserUncheckedCreateWithoutTopicStatsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTopicStatsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTopicStatsInput, Prisma.UserUncheckedUpdateWithoutTopicStatsInput>
+}
+
+export type UserUpdateWithoutTopicStatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdProblems?: Prisma.ProblemUpdateManyWithoutCreatedByNestedInput
+  submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  participations?: Prisma.AssessmentParticipantUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTopicStatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdProblems?: Prisma.ProblemUncheckedUpdateManyWithoutCreatedByNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
   createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
   participations?: Prisma.AssessmentParticipantUncheckedUpdateManyWithoutUserNestedInput
@@ -529,6 +626,7 @@ export type UserCreateWithoutCreatedAssessmentsInput = {
   createdProblems?: Prisma.ProblemCreateNestedManyWithoutCreatedByInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
   participations?: Prisma.AssessmentParticipantCreateNestedManyWithoutUserInput
+  topicStats?: Prisma.CandidateTopicStatCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedAssessmentsInput = {
@@ -542,6 +640,7 @@ export type UserUncheckedCreateWithoutCreatedAssessmentsInput = {
   createdProblems?: Prisma.ProblemUncheckedCreateNestedManyWithoutCreatedByInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
   participations?: Prisma.AssessmentParticipantUncheckedCreateNestedManyWithoutUserInput
+  topicStats?: Prisma.CandidateTopicStatUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedAssessmentsInput = {
@@ -571,6 +670,7 @@ export type UserUpdateWithoutCreatedAssessmentsInput = {
   createdProblems?: Prisma.ProblemUpdateManyWithoutCreatedByNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
   participations?: Prisma.AssessmentParticipantUpdateManyWithoutUserNestedInput
+  topicStats?: Prisma.CandidateTopicStatUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedAssessmentsInput = {
@@ -584,6 +684,7 @@ export type UserUncheckedUpdateWithoutCreatedAssessmentsInput = {
   createdProblems?: Prisma.ProblemUncheckedUpdateManyWithoutCreatedByNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
   participations?: Prisma.AssessmentParticipantUncheckedUpdateManyWithoutUserNestedInput
+  topicStats?: Prisma.CandidateTopicStatUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutParticipationsInput = {
@@ -597,6 +698,7 @@ export type UserCreateWithoutParticipationsInput = {
   createdProblems?: Prisma.ProblemCreateNestedManyWithoutCreatedByInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
   createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  topicStats?: Prisma.CandidateTopicStatCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutParticipationsInput = {
@@ -610,6 +712,7 @@ export type UserUncheckedCreateWithoutParticipationsInput = {
   createdProblems?: Prisma.ProblemUncheckedCreateNestedManyWithoutCreatedByInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
   createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  topicStats?: Prisma.CandidateTopicStatUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutParticipationsInput = {
@@ -639,6 +742,7 @@ export type UserUpdateWithoutParticipationsInput = {
   createdProblems?: Prisma.ProblemUpdateManyWithoutCreatedByNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
   createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  topicStats?: Prisma.CandidateTopicStatUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutParticipationsInput = {
@@ -652,6 +756,7 @@ export type UserUncheckedUpdateWithoutParticipationsInput = {
   createdProblems?: Prisma.ProblemUncheckedUpdateManyWithoutCreatedByNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
   createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  topicStats?: Prisma.CandidateTopicStatUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSubmissionsInput = {
@@ -665,6 +770,7 @@ export type UserCreateWithoutSubmissionsInput = {
   createdProblems?: Prisma.ProblemCreateNestedManyWithoutCreatedByInput
   createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
   participations?: Prisma.AssessmentParticipantCreateNestedManyWithoutUserInput
+  topicStats?: Prisma.CandidateTopicStatCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSubmissionsInput = {
@@ -678,6 +784,7 @@ export type UserUncheckedCreateWithoutSubmissionsInput = {
   createdProblems?: Prisma.ProblemUncheckedCreateNestedManyWithoutCreatedByInput
   createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
   participations?: Prisma.AssessmentParticipantUncheckedCreateNestedManyWithoutUserInput
+  topicStats?: Prisma.CandidateTopicStatUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSubmissionsInput = {
@@ -707,6 +814,7 @@ export type UserUpdateWithoutSubmissionsInput = {
   createdProblems?: Prisma.ProblemUpdateManyWithoutCreatedByNestedInput
   createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
   participations?: Prisma.AssessmentParticipantUpdateManyWithoutUserNestedInput
+  topicStats?: Prisma.CandidateTopicStatUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubmissionsInput = {
@@ -720,6 +828,7 @@ export type UserUncheckedUpdateWithoutSubmissionsInput = {
   createdProblems?: Prisma.ProblemUncheckedUpdateManyWithoutCreatedByNestedInput
   createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
   participations?: Prisma.AssessmentParticipantUncheckedUpdateManyWithoutUserNestedInput
+  topicStats?: Prisma.CandidateTopicStatUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -732,6 +841,7 @@ export type UserCountOutputType = {
   submissions: number
   createdAssessments: number
   participations: number
+  topicStats: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -739,6 +849,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   submissions?: boolean | UserCountOutputTypeCountSubmissionsArgs
   createdAssessments?: boolean | UserCountOutputTypeCountCreatedAssessmentsArgs
   participations?: boolean | UserCountOutputTypeCountParticipationsArgs
+  topicStats?: boolean | UserCountOutputTypeCountTopicStatsArgs
 }
 
 /**
@@ -779,6 +890,13 @@ export type UserCountOutputTypeCountParticipationsArgs<ExtArgs extends runtime.T
   where?: Prisma.AssessmentParticipantWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountTopicStatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CandidateTopicStatWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -792,6 +910,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   submissions?: boolean | Prisma.User$submissionsArgs<ExtArgs>
   createdAssessments?: boolean | Prisma.User$createdAssessmentsArgs<ExtArgs>
   participations?: boolean | Prisma.User$participationsArgs<ExtArgs>
+  topicStats?: boolean | Prisma.User$topicStatsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -831,6 +950,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   submissions?: boolean | Prisma.User$submissionsArgs<ExtArgs>
   createdAssessments?: boolean | Prisma.User$createdAssessmentsArgs<ExtArgs>
   participations?: boolean | Prisma.User$participationsArgs<ExtArgs>
+  topicStats?: boolean | Prisma.User$topicStatsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -843,6 +963,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     submissions: Prisma.$SubmissionPayload<ExtArgs>[]
     createdAssessments: Prisma.$AssessmentPayload<ExtArgs>[]
     participations: Prisma.$AssessmentParticipantPayload<ExtArgs>[]
+    topicStats: Prisma.$CandidateTopicStatPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1250,6 +1371,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   submissions<T extends Prisma.User$submissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$submissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdAssessments<T extends Prisma.User$createdAssessmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdAssessmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   participations<T extends Prisma.User$participationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$participationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  topicStats<T extends Prisma.User$topicStatsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$topicStatsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CandidateTopicStatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1772,6 +1894,30 @@ export type User$participationsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.AssessmentParticipantScalarFieldEnum | Prisma.AssessmentParticipantScalarFieldEnum[]
+}
+
+/**
+ * User.topicStats
+ */
+export type User$topicStatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CandidateTopicStat
+   */
+  select?: Prisma.CandidateTopicStatSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CandidateTopicStat
+   */
+  omit?: Prisma.CandidateTopicStatOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CandidateTopicStatInclude<ExtArgs> | null
+  where?: Prisma.CandidateTopicStatWhereInput
+  orderBy?: Prisma.CandidateTopicStatOrderByWithRelationInput | Prisma.CandidateTopicStatOrderByWithRelationInput[]
+  cursor?: Prisma.CandidateTopicStatWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CandidateTopicStatScalarFieldEnum | Prisma.CandidateTopicStatScalarFieldEnum[]
 }
 
 /**

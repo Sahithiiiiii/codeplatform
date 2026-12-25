@@ -54,6 +54,11 @@ export function CandidateDashboardPage() {
     return () => { active = false }
   }, [token, retryCount])
 
+  const scoreByAssessment = useMemo(
+    () => Object.fromEntries(participations.map(({ assessmentId, totalScore }) => [assessmentId, totalScore])),
+    [participations],
+  )
+
   const statusByAssessment = useMemo(() => ({
     ...Object.fromEntries(participations.map(({ assessmentId, status }) => [assessmentId, status])),
     ...localStatuses,
@@ -88,6 +93,11 @@ export function CandidateDashboardPage() {
       <header className="dashboard-header">
         <Brand />
         <div className="dashboard-user">
+          <nav className="top-nav-links" aria-label="Candidate navigation">
+            <AppLink className="text-link is-active" to="/candidate">Assessments</AppLink>
+            <AppLink className="text-link" to="/candidate/practice">Practice</AppLink>
+            <AppLink className="text-link" to="/candidate/submissions">History</AppLink>
+          </nav>
           <span className="dashboard-user-name">{user.name}</span>
           <button className="button button-secondary" type="button" onClick={logout}>Sign out</button>
         </div>
@@ -189,25 +199,36 @@ export function CandidateDashboardPage() {
                     <article className="candidate-my-assessment-row" key={`joined-${assessment.id}`}>
                       <div>
                         <h3>{assessment.title}</h3>
-                        <p>{assessment.problems.length} {assessment.problems.length === 1 ? 'problem' : 'problems'}</p>
+                        <p>
+                          {assessment.problems.length} {assessment.problems.length === 1 ? 'problem' : 'problems'}
+                          {typeof scoreByAssessment[assessment.id] === 'number' && ` · ${scoreByAssessment[assessment.id]} pts`}
+                        </p>
                       </div>
                       <span className="assessment-status-badge assessment-status-published">
                         {status.replace('_', ' ').toLowerCase()}
                       </span>
-                      {canOpen && firstProblemId ? (
+                      <div className="candidate-my-assessment-actions">
                         <AppLink
-                          className="button button-secondary"
-                          to={`/candidate/assessments/${assessment.id}/problems/${firstProblemId}`}
+                          className="text-link"
+                          to={`/candidate/assessments/${assessment.id}/leaderboard`}
                         >
-                          {status === 'IN_PROGRESS' ? 'Continue' : 'Start'}
+                          Leaderboard
                         </AppLink>
-                      ) : (
-                        <span className="candidate-my-assessment-note">
-                          {status === 'REGISTERED'
-                            ? scheduleAllowsStart ? 'No problems available' : 'Not currently available'
-                            : status === 'SUBMITTED' ? 'Submitted' : 'Timed out'}
-                        </span>
-                      )}
+                        {canOpen && firstProblemId ? (
+                          <AppLink
+                            className="button button-secondary"
+                            to={`/candidate/assessments/${assessment.id}/problems/${firstProblemId}`}
+                          >
+                            {status === 'IN_PROGRESS' ? 'Continue' : 'Start'}
+                          </AppLink>
+                        ) : (
+                          <span className="candidate-my-assessment-note">
+                            {status === 'REGISTERED'
+                              ? scheduleAllowsStart ? 'No problems available' : 'Not currently available'
+                              : status === 'SUBMITTED' ? 'Submitted' : 'Timed out'}
+                          </span>
+                        )}
+                      </div>
                     </article>
                   )
                 })}

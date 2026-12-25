@@ -117,3 +117,12 @@ export const updateProblemSchema = z.object({
 });
 
 export type UpdateProblemInput = z.infer<typeof updateProblemSchema>;
+
+export const problemListQuerySchema = z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(50),
+    difficulty: z.enum(["EASY", "MEDIUM", "HARD"]).optional(),
+    search: z.string().trim().max(120).optional()
+});
+
+export type ProblemListQuery = z.infer<typeof problemListQuerySchema>;

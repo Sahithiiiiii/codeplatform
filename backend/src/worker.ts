@@ -1,7 +1,9 @@
 import { submissionWorker } from "./execution/submissionworker.js";
 import { customRunWorker } from "./execution/customrunworker.js";
+import { maintenanceWorker } from "./execution/maintenanceworker.js";
+import { scheduleMaintenanceJobs } from "./queues/maintenancequeue.js";
 import { redis } from "./config/redis.js";
-import { prisma } from "./config/prisma.js";
+import { pgPool, prisma } from "./config/prisma.js";
 
 console.log("CloudJudge execution worker started");
 
@@ -11,6 +13,13 @@ submissionWorker.on("ready", () => {
 
 customRunWorker.on("ready", () => {
   console.log("Custom-run worker connected to Redis and ready for jobs");
+});
+
+maintenanceWorker.on("ready", () => {
+  console.log("Maintenance worker connected to Redis and ready for jobs");
+  void scheduleMaintenanceJobs().catch((error) => {
+    console.error("Failed to schedule maintenance jobs:", error);
+  });
 });
 
 submissionWorker.on("error", (error) => {
@@ -32,8 +41,10 @@ async function shutdown() {
   try {
     await submissionWorker.close();
     await customRunWorker.close();
+    await maintenanceWorker.close();
     await redis.quit();
     await prisma.$disconnect();
+    await pgPool.end();
 
     console.log("Worker shut down successfully");
     process.exit(0);
@@ -43,5 +54,5 @@ async function shutdown() {
   }
 }
 
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+process.on("SIGINT", () => void shutdown());
+process.on("SIGTERM", () => void shutdown());

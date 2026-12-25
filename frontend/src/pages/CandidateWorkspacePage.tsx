@@ -9,6 +9,7 @@ import { problemsApi } from '../api/problems'
 import type { ProblemDetails } from '../api/problems'
 import { submissionsApi } from '../api/submissions'
 import type {
+  SubmissionHistoryItem,
   SubmissionLanguage,
   SubmissionStatusResult,
 } from '../api/submissions'
@@ -19,6 +20,7 @@ import { useAuth } from '../auth/useAuth'
 import { AppLink } from '../components/AppLink'
 import { Brand } from '../components/Brand'
 import { FormAlert } from '../components/FormAlert'
+import { SubmissionHistoryTable } from '../components/SubmissionHistoryTable'
 
 const languages: Array<{ value: SubmissionLanguage; label: string; monacoLanguage: string }> = [
   { value: 'PYTHON', label: 'Python', monacoLanguage: 'python' },
@@ -144,6 +146,12 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
   const [customRunError, setCustomRunError] = useState<string | null>(null)
   const [customRunPollError, setCustomRunPollError] = useState<string | null>(null)
   const [customRunPollRetry, setCustomRunPollRetry] = useState(0)
+  const [isFinishing, setIsFinishing] = useState(false)
+  const [confirmFinish, setConfirmFinish] = useState(false)
+  const [finishError, setFinishError] = useState<string | null>(null)
+  const [resultsTab, setResultsTab] = useState<'latest' | 'history'>('latest')
+  const [historyItems, setHistoryItems] = useState<SubmissionHistoryItem[]>([])
+  const [historyTick, setHistoryTick] = useState(0)
 
   useEffect(() => {
     if (!token || user?.role !== 'CANDIDATE') return
@@ -151,12 +159,11 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
     let active = true
 
     void Promise.all([
-      assessmentsApi.listPublished(token),
+      assessmentsApi.getById(assessmentId, token),
       assessmentsApi.listMine(token),
     ])
-      .then(async ([published, participations]) => {
+      .then(async ([foundAssessment, participations]) => {
         if (!active) return
-        const foundAssessment = published.find((item) => item.id === assessmentId)
         const participation = participations.find((item) => item.assessmentId === assessmentId)
         if (!foundAssessment) {
           throw new Error('This assessment is not available.')
@@ -243,6 +250,8 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
           attempt += 1
           const delay = Math.min(1200 + attempt * 300, 3000)
           timer = window.setTimeout(() => { void poll() }, delay)
+        } else {
+          setHistoryTick((t) => t + 1)
         }
       } catch (error) {
         if (active) setPollingError(getErrorMessage(error))
@@ -255,6 +264,17 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
       if (timer !== undefined) window.clearTimeout(timer)
     }
   }, [pollRetry, submission, submissionId, token])
+
+  useEffect(() => {
+    if (!token || resultsTab !== 'history') return
+    let active = true
+    void submissionsApi.list({ assessmentId, problemId, limit: 15 }, token)
+      .then((res) => {
+        if (active) setHistoryItems(res.submissions)
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [assessmentId, historyTick, problemId, resultsTab, token])
 
   useEffect(() => {
     if (!customRunId || !token || !customRun || customRun.status === 'COMPLETED' || customRun.status === 'FAILED') {
@@ -365,6 +385,24 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
     }
   }
 
+  async function finishAssessment() {
+    if (!token || !canWork || isFinishing) return
+    setIsFinishing(true)
+    setFinishError(null)
+    try {
+      const updated = await assessmentsApi.submit(assessmentId, token)
+      setParticipationStatus(updated.status)
+      setConfirmFinish(false)
+    } catch (error) {
+      setFinishError(getErrorMessage(error))
+      if (error instanceof ApiError && error.status === 409) {
+        setConfirmFinish(false)
+      }
+    } finally {
+      setIsFinishing(false)
+    }
+  }
+
   async function runCustomInput() {
     if (!token || !canWork || isRunning || customRunPending) return
     if (sourceCode.trim().length === 0) {
@@ -413,6 +451,7 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
     setPollingError(null)
     setSubmission(null)
     setSubmissionId(null)
+    setResultsTab('latest')
     try {
       const created = await submissionsApi.create({
         problemId,
@@ -470,13 +509,56 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
           <span>{deadlinePassed ? 'Deadline passed' : 'Deadline'}</span>
           <strong>{formatDeadline(assessment.endsAt)}</strong>
         </div>
-        <button className="button button-secondary workspace-exit" type="button" onClick={() => {
-          window.history.pushState({}, '', '/candidate')
-          window.dispatchEvent(new Event('cloudjudge:navigate'))
-        }}>
-          Exit workspace
-        </button>
+        <div className="workspace-header-actions">
+          <AppLink
+            className="text-link workspace-leaderboard-link"
+            to={`/candidate/assessments/${assessmentId}/leaderboard`}
+          >
+            Leaderboard
+          </AppLink>
+          {canWork && !confirmFinish && (
+            <button
+              className="button button-secondary workspace-finish-button"
+              type="button"
+              onClick={() => { setFinishError(null); setConfirmFinish(true) }}
+            >
+              Finish assessment
+            </button>
+          )}
+          {canWork && confirmFinish && (
+            <div className="workspace-finish-confirm" role="group" aria-label="Confirm finish assessment">
+              <button
+                className="button button-primary workspace-finish-button"
+                type="button"
+                disabled={isFinishing}
+                onClick={() => void finishAssessment()}
+              >
+                {isFinishing ? 'Finishing…' : 'Confirm finish'}
+              </button>
+              <button
+                className="button button-secondary workspace-finish-button"
+                type="button"
+                disabled={isFinishing}
+                onClick={() => setConfirmFinish(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+          <button className="button button-secondary workspace-exit" type="button" onClick={() => {
+            window.history.pushState({}, '', '/candidate')
+            window.dispatchEvent(new Event('cloudjudge:navigate'))
+          }}>
+            Exit workspace
+          </button>
+        </div>
       </header>
+      {finishError && (
+        <div className="workspace-start-error" role="alert">
+          <span>{finishError}</span>
+          <button className="text-button" type="button" onClick={() => setFinishError(null)}>Dismiss</button>
+        </div>
+      )}
 
       <div className="workspace-layout">
         <aside className="workspace-problem-panel">
@@ -631,42 +713,64 @@ export function CandidateWorkspacePage({ assessmentId, problemId }: CandidateWor
           </div>
           <div className="workspace-results">
             <div className="workspace-bottom-heading">
-              <div>
-                <span className="eyebrow">Latest submission</span>
-                <h2>Execution results</h2>
+              <div className="workspace-tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={resultsTab === 'latest'}
+                  className={`workspace-tab ${resultsTab === 'latest' ? 'is-active' : ''}`}
+                  onClick={() => setResultsTab('latest')}
+                >
+                  Execution results
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={resultsTab === 'history'}
+                  className={`workspace-tab ${resultsTab === 'history' ? 'is-active' : ''}`}
+                  onClick={() => { setResultsTab('history'); setHistoryTick((t) => t + 1) }}
+                >
+                  History
+                </button>
               </div>
-              {submission && <span className={`submission-state submission-state-${submission.status.toLowerCase()}`}>{submission.status}</span>}
+              {resultsTab === 'latest' && submission && <span className={`submission-state submission-state-${submission.status.toLowerCase()}`}>{submission.status}</span>}
             </div>
-            {submissionError && <FormAlert message={submissionError} />}
-            {pollingError && (
-              <div className="workspace-poll-error">
-                <p>{pollingError}</p>
-                <button className="text-button" type="button" onClick={() => {
-                  setPollingError(null)
-                  setPollRetry((count) => count + 1)
-                }}>Retry status check</button>
-              </div>
-            )}
-            {!submission && !submissionError && <p className="workspace-results-empty">Submit your solution to see its evaluation here.</p>}
-            {submission && (
-              <div className="workspace-result-content" aria-live="polite">
-                {(submission.status === 'QUEUED' || submission.status === 'RUNNING') && (
-                  <p className="workspace-queued-message">
-                    {submission.status === 'QUEUED' ? 'Your solution is queued for evaluation.' : 'Your solution is being evaluated.'}
-                  </p>
+            {resultsTab === 'latest' ? (
+              <>
+                {submissionError && <FormAlert message={submissionError} />}
+                {pollingError && (
+                  <div className="workspace-poll-error">
+                    <p>{pollingError}</p>
+                    <button className="text-button" type="button" onClick={() => {
+                      setPollingError(null)
+                      setPollRetry((count) => count + 1)
+                    }}>Retry status check</button>
+                  </div>
                 )}
-                {(submission.status === 'COMPLETED' || submission.status === 'FAILED') && (
-                  <>
-                    <div className={`workspace-verdict ${submission.verdict === 'ACCEPTED' ? 'is-accepted' : 'is-rejected'}`}>
-                      {submission.verdict?.replaceAll('_', ' ') ?? submission.status}
-                    </div>
-                    <div className="workspace-result-metrics">
-                      <span>Execution time <strong>{submission.executionTimeMs === null ? '—' : `${submission.executionTimeMs} ms`}</strong></span>
-                    </div>
-                    {submission.errorMessage && <p className="workspace-safe-error">{submission.errorMessage}</p>}
-                  </>
+                {!submission && !submissionError && <p className="workspace-results-empty">Submit your solution to see its evaluation here.</p>}
+                {submission && (
+                  <div className="workspace-result-content" aria-live="polite">
+                    {(submission.status === 'QUEUED' || submission.status === 'RUNNING') && (
+                      <p className="workspace-queued-message">
+                        {submission.status === 'QUEUED' ? 'Your solution is queued for evaluation.' : 'Your solution is being evaluated.'}
+                      </p>
+                    )}
+                    {(submission.status === 'COMPLETED' || submission.status === 'FAILED') && (
+                      <>
+                        <div className={`workspace-verdict ${submission.verdict === 'ACCEPTED' ? 'is-accepted' : 'is-rejected'}`}>
+                          {submission.verdict?.replaceAll('_', ' ') ?? submission.status}
+                        </div>
+                        <div className="workspace-result-metrics">
+                          <span>Execution time <strong>{submission.executionTimeMs === null ? '—' : `${submission.executionTimeMs} ms`}</strong></span>
+                        </div>
+                        {submission.errorMessage && <p className="workspace-safe-error">{submission.errorMessage}</p>}
+                      </>
+                    )}
+                  </div>
                 )}
-              </div>
+              </>
+            ) : (
+              <SubmissionHistoryTable submissions={historyItems} showProblem={false} showContext={false} compact />
             )}
           </div>
         </section>

@@ -1,12 +1,19 @@
 
 import { prisma } from "../config/prisma.js";
-import type { CreateSubmissionInput } from "../validators/submissionvalidator.js";
+import type { Prisma } from "../generated/prisma/client.js";
+import type {
+  CreateSubmissionInput,
+  SubmissionHistoryQuery
+} from "../validators/submissionvalidator.js";
 import { submissionQueue } from "../queues/submissionqueue.js";
+import { expireOverdueParticipations } from "./assessmentservice.js";
 export async function createSubmission(
   data: CreateSubmissionInput,
   userId: string
 ) {
-  const submission = await prisma.$transaction(async (tx) => {
+  let submission;
+  try {
+    submission = await prisma.$transaction(async (tx) => {
 
     // 1. Check whether the problem exists
     const problem = await tx.problem.findUnique({
@@ -102,6 +109,19 @@ export async function createSubmission(
       }
     });
   });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "ASSESSMENT_ENDED" &&
+      data.assessmentId
+    ) {
+      await expireOverdueParticipations({
+        assessmentId: data.assessmentId,
+        userId
+      });
+    }
+    throw error;
+  }
 
   try {
   await submissionQueue.add(
@@ -204,5 +224,98 @@ export async function getSubmissionStatus(
     memoryUsedMb: submission.memoryUsedMb,
     createdAt: submission.createdAt,
     errorMessage
+  };
+}
+
+export async function getSubmissionHistory(
+  query: SubmissionHistoryQuery,
+  requesterId: string,
+  requesterRole: "ADMIN" | "CANDIDATE"
+) {
+  if (
+    requesterRole !== "ADMIN" &&
+    query.userId &&
+    query.userId !== requesterId
+  ) {
+    throw new Error("SUBMISSION_FORBIDDEN");
+  }
+
+  const where: Prisma.SubmissionWhereInput = {};
+
+  if (requesterRole === "ADMIN") {
+    if (query.userId) {
+      where.userId = query.userId;
+    }
+  } else {
+    where.userId = requesterId;
+  }
+
+  if (query.problemId) where.problemId = query.problemId;
+  if (query.assessmentId) where.assessmentId = query.assessmentId;
+  if (query.practiceOnly === "true") {
+    where.assessmentId = null;
+  } else if (query.practiceOnly === "false") {
+    where.assessmentId = { not: null };
+  }
+  if (query.language) where.language = query.language;
+  if (query.status) where.status = query.status;
+  if (query.verdict) where.verdict = query.verdict;
+
+  const skip = (query.page - 1) * query.limit;
+
+  const [rows, total] = await prisma.$transaction([
+    prisma.submission.findMany({
+      where,
+      select: {
+        id: true,
+        language: true,
+        status: true,
+        verdict: true,
+        executionTimeMs: true,
+        memoryUsedMb: true,
+        assessmentId: true,
+        createdAt: true,
+        problem: {
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            difficulty: true
+          }
+        },
+        assessment: {
+          select: {
+            id: true,
+            title: true
+          }
+        },
+        ...(requesterRole === "ADMIN"
+          ? {
+              user: {
+                select: {
+                  id: true,
+                  name: true
+                }
+              }
+            }
+          : {})
+      },
+      orderBy: {
+        createdAt: "desc"
+      },
+      skip,
+      take: query.limit
+    }),
+    prisma.submission.count({ where })
+  ]);
+
+  return {
+    submissions: rows,
+    pagination: {
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: Math.ceil(total / query.limit)
+    }
   };
 }

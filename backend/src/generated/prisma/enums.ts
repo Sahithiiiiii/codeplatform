@@ -74,3 +74,13 @@ export const ParticipationStatus = {
 } as const
 
 export type ParticipationStatus = (typeof ParticipationStatus)[keyof typeof ParticipationStatus]
+
+
+export const TopicProficiency = {
+  INSUFFICIENT_DATA: 'INSUFFICIENT_DATA',
+  WEAK: 'WEAK',
+  DEVELOPING: 'DEVELOPING',
+  STRONG: 'STRONG'
+} as const
+
+export type TopicProficiency = (typeof TopicProficiency)[keyof typeof TopicProficiency]

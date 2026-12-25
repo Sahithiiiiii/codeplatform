@@ -1,7 +1,11 @@
 
 import { prisma } from "../config/prisma.js";
-import type { CreateProblemInput } from "../validators/problemvalidator.js";
-import type { UpdateProblemInput } from "../validators/problemvalidator.js";
+import type { Prisma } from "../generated/prisma/client.js";
+import type {
+    CreateProblemInput,
+    ProblemListQuery,
+    UpdateProblemInput
+} from "../validators/problemvalidator.js";
 export async function createProblem(
     data: CreateProblemInput,
     adminId: string
@@ -36,22 +40,54 @@ export async function createProblem(
     return problem;
 }
 
-export async function getAllProblems() {
-    return prisma.problem.findMany({
-        select: {
-            id: true,
-            title: true,
-            slug: true,
-            description: true,
-            difficulty: true,
-            timeLimitMs: true,
-            memoryLimitMb: true,
-            createdAt: true
-        },
-        orderBy: {
-            createdAt: "desc"
+export async function getAllProblems(query?: Partial<ProblemListQuery>) {
+    const page = query?.page ?? 1;
+    const limit = query?.limit ?? 50;
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.ProblemWhereInput = {};
+    if (query?.difficulty) {
+        where.difficulty = query.difficulty;
+    }
+    if (query?.search) {
+        where.OR = [
+            { title: { contains: query.search, mode: "insensitive" } },
+            { slug: { contains: query.search, mode: "insensitive" } },
+            { description: { contains: query.search, mode: "insensitive" } }
+        ];
+    }
+
+    const [problems, total] = await prisma.$transaction([
+        prisma.problem.findMany({
+            where,
+            select: {
+                id: true,
+                title: true,
+                slug: true,
+                description: true,
+                difficulty: true,
+                timeLimitMs: true,
+                memoryLimitMb: true,
+                createdAt: true
+            },
+            orderBy: {
+                createdAt: "desc"
+            },
+            skip,
+            take: limit
+        }),
+        prisma.problem.count({ where })
+    ]);
+
+    return {
+        problems,
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit)
         }
-    });
+    };
 }
 
 

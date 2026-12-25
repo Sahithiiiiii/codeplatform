@@ -60,6 +60,12 @@ interface ProblemListResponse {
   success: true
   count: number
   problems: ProblemSummary[]
+  pagination?: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
 }
 
 interface ProblemResponse<T> {
@@ -72,6 +78,40 @@ export const problemsApi = {
   async list(token: string): Promise<ProblemSummary[]> {
     const response = await apiRequest<ProblemListResponse>('/problems', {}, token)
     return response.problems
+  },
+
+  async listPaginated(
+    query: {
+      page?: number
+      limit?: number
+      difficulty?: ProblemDifficulty
+      search?: string
+    },
+    token: string,
+  ): Promise<{
+    problems: ProblemSummary[]
+    pagination: { page: number; limit: number; total: number; totalPages: number }
+  }> {
+    const params = new URLSearchParams()
+    if (query.page) params.set('page', String(query.page))
+    if (query.limit) params.set('limit', String(query.limit))
+    if (query.difficulty) params.set('difficulty', query.difficulty)
+    if (query.search?.trim()) params.set('search', query.search.trim())
+    const qs = params.toString()
+    const response = await apiRequest<ProblemListResponse>(
+      `/problems${qs ? `?${qs}` : ''}`,
+      {},
+      token,
+    )
+    return {
+      problems: response.problems,
+      pagination: response.pagination ?? {
+        page: query.page ?? 1,
+        limit: query.limit ?? response.problems.length,
+        total: response.problems.length,
+        totalPages: 1,
+      },
+    }
   },
 
   async get(id: string, token: string): Promise<ProblemDetails> {

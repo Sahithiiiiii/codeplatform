@@ -41,6 +41,9 @@ export type ProblemMinAggregateOutputType = {
   title: string | null
   slug: string | null
   description: string | null
+  inputFormat: string | null
+  outputFormat: string | null
+  constraints: string | null
   difficulty: $Enums.Difficulty | null
   timeLimitMs: number | null
   memoryLimitMb: number | null
@@ -54,6 +57,9 @@ export type ProblemMaxAggregateOutputType = {
   title: string | null
   slug: string | null
   description: string | null
+  inputFormat: string | null
+  outputFormat: string | null
+  constraints: string | null
   difficulty: $Enums.Difficulty | null
   timeLimitMs: number | null
   memoryLimitMb: number | null
@@ -67,6 +73,10 @@ export type ProblemCountAggregateOutputType = {
   title: number
   slug: number
   description: number
+  inputFormat: number
+  outputFormat: number
+  constraints: number
+  starterCode: number
   difficulty: number
   timeLimitMs: number
   memoryLimitMb: number
@@ -92,6 +102,9 @@ export type ProblemMinAggregateInputType = {
   title?: true
   slug?: true
   description?: true
+  inputFormat?: true
+  outputFormat?: true
+  constraints?: true
   difficulty?: true
   timeLimitMs?: true
   memoryLimitMb?: true
@@ -105,6 +118,9 @@ export type ProblemMaxAggregateInputType = {
   title?: true
   slug?: true
   description?: true
+  inputFormat?: true
+  outputFormat?: true
+  constraints?: true
   difficulty?: true
   timeLimitMs?: true
   memoryLimitMb?: true
@@ -118,6 +134,10 @@ export type ProblemCountAggregateInputType = {
   title?: true
   slug?: true
   description?: true
+  inputFormat?: true
+  outputFormat?: true
+  constraints?: true
+  starterCode?: true
   difficulty?: true
   timeLimitMs?: true
   memoryLimitMb?: true
@@ -218,6 +238,10 @@ export type ProblemGroupByOutputType = {
   title: string
   slug: string
   description: string
+  inputFormat: string | null
+  outputFormat: string | null
+  constraints: string | null
+  starterCode: runtime.JsonValue | null
   difficulty: $Enums.Difficulty
   timeLimitMs: number
   memoryLimitMb: number
@@ -254,6 +278,10 @@ export type ProblemWhereInput = {
   title?: Prisma.StringFilter<"Problem"> | string
   slug?: Prisma.StringFilter<"Problem"> | string
   description?: Prisma.StringFilter<"Problem"> | string
+  inputFormat?: Prisma.StringNullableFilter<"Problem"> | string | null
+  outputFormat?: Prisma.StringNullableFilter<"Problem"> | string | null
+  constraints?: Prisma.StringNullableFilter<"Problem"> | string | null
+  starterCode?: Prisma.JsonNullableFilter<"Problem">
   difficulty?: Prisma.EnumDifficultyFilter<"Problem"> | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFilter<"Problem"> | number
   memoryLimitMb?: Prisma.IntFilter<"Problem"> | number
@@ -264,6 +292,8 @@ export type ProblemWhereInput = {
   testCases?: Prisma.TestCaseListRelationFilter
   submissions?: Prisma.SubmissionListRelationFilter
   assessments?: Prisma.AssessmentProblemListRelationFilter
+  solves?: Prisma.AssessmentSolveListRelationFilter
+  topics?: Prisma.ProblemTopicListRelationFilter
 }
 
 export type ProblemOrderByWithRelationInput = {
@@ -271,6 +301,10 @@ export type ProblemOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  inputFormat?: Prisma.SortOrderInput | Prisma.SortOrder
+  outputFormat?: Prisma.SortOrderInput | Prisma.SortOrder
+  constraints?: Prisma.SortOrderInput | Prisma.SortOrder
+  starterCode?: Prisma.SortOrderInput | Prisma.SortOrder
   difficulty?: Prisma.SortOrder
   timeLimitMs?: Prisma.SortOrder
   memoryLimitMb?: Prisma.SortOrder
@@ -281,6 +315,8 @@ export type ProblemOrderByWithRelationInput = {
   testCases?: Prisma.TestCaseOrderByRelationAggregateInput
   submissions?: Prisma.SubmissionOrderByRelationAggregateInput
   assessments?: Prisma.AssessmentProblemOrderByRelationAggregateInput
+  solves?: Prisma.AssessmentSolveOrderByRelationAggregateInput
+  topics?: Prisma.ProblemTopicOrderByRelationAggregateInput
 }
 
 export type ProblemWhereUniqueInput = Prisma.AtLeast<{
@@ -291,6 +327,10 @@ export type ProblemWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ProblemWhereInput | Prisma.ProblemWhereInput[]
   title?: Prisma.StringFilter<"Problem"> | string
   description?: Prisma.StringFilter<"Problem"> | string
+  inputFormat?: Prisma.StringNullableFilter<"Problem"> | string | null
+  outputFormat?: Prisma.StringNullableFilter<"Problem"> | string | null
+  constraints?: Prisma.StringNullableFilter<"Problem"> | string | null
+  starterCode?: Prisma.JsonNullableFilter<"Problem">
   difficulty?: Prisma.EnumDifficultyFilter<"Problem"> | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFilter<"Problem"> | number
   memoryLimitMb?: Prisma.IntFilter<"Problem"> | number
@@ -301,6 +341,8 @@ export type ProblemWhereUniqueInput = Prisma.AtLeast<{
   testCases?: Prisma.TestCaseListRelationFilter
   submissions?: Prisma.SubmissionListRelationFilter
   assessments?: Prisma.AssessmentProblemListRelationFilter
+  solves?: Prisma.AssessmentSolveListRelationFilter
+  topics?: Prisma.ProblemTopicListRelationFilter
 }, "id" | "slug">
 
 export type ProblemOrderByWithAggregationInput = {
@@ -308,6 +350,10 @@ export type ProblemOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  inputFormat?: Prisma.SortOrderInput | Prisma.SortOrder
+  outputFormat?: Prisma.SortOrderInput | Prisma.SortOrder
+  constraints?: Prisma.SortOrderInput | Prisma.SortOrder
+  starterCode?: Prisma.SortOrderInput | Prisma.SortOrder
   difficulty?: Prisma.SortOrder
   timeLimitMs?: Prisma.SortOrder
   memoryLimitMb?: Prisma.SortOrder
@@ -329,6 +375,10 @@ export type ProblemScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Problem"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Problem"> | string
   description?: Prisma.StringWithAggregatesFilter<"Problem"> | string
+  inputFormat?: Prisma.StringNullableWithAggregatesFilter<"Problem"> | string | null
+  outputFormat?: Prisma.StringNullableWithAggregatesFilter<"Problem"> | string | null
+  constraints?: Prisma.StringNullableWithAggregatesFilter<"Problem"> | string | null
+  starterCode?: Prisma.JsonNullableWithAggregatesFilter<"Problem">
   difficulty?: Prisma.EnumDifficultyWithAggregatesFilter<"Problem"> | $Enums.Difficulty
   timeLimitMs?: Prisma.IntWithAggregatesFilter<"Problem"> | number
   memoryLimitMb?: Prisma.IntWithAggregatesFilter<"Problem"> | number
@@ -342,6 +392,10 @@ export type ProblemCreateInput = {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -351,6 +405,8 @@ export type ProblemCreateInput = {
   testCases?: Prisma.TestCaseCreateNestedManyWithoutProblemInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutProblemInput
   assessments?: Prisma.AssessmentProblemCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateInput = {
@@ -358,6 +414,10 @@ export type ProblemUncheckedCreateInput = {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -367,6 +427,8 @@ export type ProblemUncheckedCreateInput = {
   testCases?: Prisma.TestCaseUncheckedCreateNestedManyWithoutProblemInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutProblemInput
   assessments?: Prisma.AssessmentProblemUncheckedCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveUncheckedCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUpdateInput = {
@@ -374,6 +436,10 @@ export type ProblemUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -383,6 +449,8 @@ export type ProblemUpdateInput = {
   testCases?: Prisma.TestCaseUpdateManyWithoutProblemNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutProblemNestedInput
   assessments?: Prisma.AssessmentProblemUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateInput = {
@@ -390,6 +458,10 @@ export type ProblemUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -399,6 +471,8 @@ export type ProblemUncheckedUpdateInput = {
   testCases?: Prisma.TestCaseUncheckedUpdateManyWithoutProblemNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutProblemNestedInput
   assessments?: Prisma.AssessmentProblemUncheckedUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUncheckedUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemCreateManyInput = {
@@ -406,6 +480,10 @@ export type ProblemCreateManyInput = {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -419,6 +497,10 @@ export type ProblemUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -431,6 +513,10 @@ export type ProblemUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -454,6 +540,10 @@ export type ProblemCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  inputFormat?: Prisma.SortOrder
+  outputFormat?: Prisma.SortOrder
+  constraints?: Prisma.SortOrder
+  starterCode?: Prisma.SortOrder
   difficulty?: Prisma.SortOrder
   timeLimitMs?: Prisma.SortOrder
   memoryLimitMb?: Prisma.SortOrder
@@ -472,6 +562,9 @@ export type ProblemMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  inputFormat?: Prisma.SortOrder
+  outputFormat?: Prisma.SortOrder
+  constraints?: Prisma.SortOrder
   difficulty?: Prisma.SortOrder
   timeLimitMs?: Prisma.SortOrder
   memoryLimitMb?: Prisma.SortOrder
@@ -485,6 +578,9 @@ export type ProblemMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  inputFormat?: Prisma.SortOrder
+  outputFormat?: Prisma.SortOrder
+  constraints?: Prisma.SortOrder
   difficulty?: Prisma.SortOrder
   timeLimitMs?: Prisma.SortOrder
   memoryLimitMb?: Prisma.SortOrder
@@ -545,6 +641,10 @@ export type ProblemUncheckedUpdateManyWithoutCreatedByNestedInput = {
   deleteMany?: Prisma.ProblemScalarWhereInput | Prisma.ProblemScalarWhereInput[]
 }
 
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
 export type EnumDifficultyFieldUpdateOperationsInput = {
   set?: $Enums.Difficulty
 }
@@ -555,6 +655,20 @@ export type IntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type ProblemCreateNestedOneWithoutTopicsInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutTopicsInput, Prisma.ProblemUncheckedCreateWithoutTopicsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutTopicsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+}
+
+export type ProblemUpdateOneRequiredWithoutTopicsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutTopicsInput, Prisma.ProblemUncheckedCreateWithoutTopicsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutTopicsInput
+  upsert?: Prisma.ProblemUpsertWithoutTopicsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutTopicsInput, Prisma.ProblemUpdateWithoutTopicsInput>, Prisma.ProblemUncheckedUpdateWithoutTopicsInput>
 }
 
 export type ProblemCreateNestedOneWithoutTestCasesInput = {
@@ -585,6 +699,20 @@ export type ProblemUpdateOneRequiredWithoutAssessmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutAssessmentsInput, Prisma.ProblemUpdateWithoutAssessmentsInput>, Prisma.ProblemUncheckedUpdateWithoutAssessmentsInput>
 }
 
+export type ProblemCreateNestedOneWithoutSolvesInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutSolvesInput, Prisma.ProblemUncheckedCreateWithoutSolvesInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutSolvesInput
+  connect?: Prisma.ProblemWhereUniqueInput
+}
+
+export type ProblemUpdateOneRequiredWithoutSolvesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutSolvesInput, Prisma.ProblemUncheckedCreateWithoutSolvesInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutSolvesInput
+  upsert?: Prisma.ProblemUpsertWithoutSolvesInput
+  connect?: Prisma.ProblemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutSolvesInput, Prisma.ProblemUpdateWithoutSolvesInput>, Prisma.ProblemUncheckedUpdateWithoutSolvesInput>
+}
+
 export type ProblemCreateNestedOneWithoutSubmissionsInput = {
   create?: Prisma.XOR<Prisma.ProblemCreateWithoutSubmissionsInput, Prisma.ProblemUncheckedCreateWithoutSubmissionsInput>
   connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutSubmissionsInput
@@ -604,6 +732,10 @@ export type ProblemCreateWithoutCreatedByInput = {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -612,6 +744,8 @@ export type ProblemCreateWithoutCreatedByInput = {
   testCases?: Prisma.TestCaseCreateNestedManyWithoutProblemInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutProblemInput
   assessments?: Prisma.AssessmentProblemCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateWithoutCreatedByInput = {
@@ -619,6 +753,10 @@ export type ProblemUncheckedCreateWithoutCreatedByInput = {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -627,6 +765,8 @@ export type ProblemUncheckedCreateWithoutCreatedByInput = {
   testCases?: Prisma.TestCaseUncheckedCreateNestedManyWithoutProblemInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutProblemInput
   assessments?: Prisma.AssessmentProblemUncheckedCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveUncheckedCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemCreateOrConnectWithoutCreatedByInput = {
@@ -663,6 +803,10 @@ export type ProblemScalarWhereInput = {
   title?: Prisma.StringFilter<"Problem"> | string
   slug?: Prisma.StringFilter<"Problem"> | string
   description?: Prisma.StringFilter<"Problem"> | string
+  inputFormat?: Prisma.StringNullableFilter<"Problem"> | string | null
+  outputFormat?: Prisma.StringNullableFilter<"Problem"> | string | null
+  constraints?: Prisma.StringNullableFilter<"Problem"> | string | null
+  starterCode?: Prisma.JsonNullableFilter<"Problem">
   difficulty?: Prisma.EnumDifficultyFilter<"Problem"> | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFilter<"Problem"> | number
   memoryLimitMb?: Prisma.IntFilter<"Problem"> | number
@@ -671,11 +815,115 @@ export type ProblemScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Problem"> | Date | string
 }
 
+export type ProblemCreateWithoutTopicsInput = {
+  id?: string
+  title: string
+  slug: string
+  description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  difficulty: $Enums.Difficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedProblemsInput
+  testCases?: Prisma.TestCaseCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.SubmissionCreateNestedManyWithoutProblemInput
+  assessments?: Prisma.AssessmentProblemCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemUncheckedCreateWithoutTopicsInput = {
+  id?: string
+  title: string
+  slug: string
+  description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  difficulty: $Enums.Difficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  testCases?: Prisma.TestCaseUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutProblemInput
+  assessments?: Prisma.AssessmentProblemUncheckedCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveUncheckedCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemCreateOrConnectWithoutTopicsInput = {
+  where: Prisma.ProblemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutTopicsInput, Prisma.ProblemUncheckedCreateWithoutTopicsInput>
+}
+
+export type ProblemUpsertWithoutTopicsInput = {
+  update: Prisma.XOR<Prisma.ProblemUpdateWithoutTopicsInput, Prisma.ProblemUncheckedUpdateWithoutTopicsInput>
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutTopicsInput, Prisma.ProblemUncheckedCreateWithoutTopicsInput>
+  where?: Prisma.ProblemWhereInput
+}
+
+export type ProblemUpdateToOneWithWhereWithoutTopicsInput = {
+  where?: Prisma.ProblemWhereInput
+  data: Prisma.XOR<Prisma.ProblemUpdateWithoutTopicsInput, Prisma.ProblemUncheckedUpdateWithoutTopicsInput>
+}
+
+export type ProblemUpdateWithoutTopicsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProblemsNestedInput
+  testCases?: Prisma.TestCaseUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.SubmissionUpdateManyWithoutProblemNestedInput
+  assessments?: Prisma.AssessmentProblemUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemUncheckedUpdateWithoutTopicsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  testCases?: Prisma.TestCaseUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  assessments?: Prisma.AssessmentProblemUncheckedUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUncheckedUpdateManyWithoutProblemNestedInput
+}
+
 export type ProblemCreateWithoutTestCasesInput = {
   id?: string
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -684,6 +932,8 @@ export type ProblemCreateWithoutTestCasesInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedProblemsInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutProblemInput
   assessments?: Prisma.AssessmentProblemCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateWithoutTestCasesInput = {
@@ -691,6 +941,10 @@ export type ProblemUncheckedCreateWithoutTestCasesInput = {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -699,6 +953,8 @@ export type ProblemUncheckedCreateWithoutTestCasesInput = {
   updatedAt?: Date | string
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutProblemInput
   assessments?: Prisma.AssessmentProblemUncheckedCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveUncheckedCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemCreateOrConnectWithoutTestCasesInput = {
@@ -722,6 +978,10 @@ export type ProblemUpdateWithoutTestCasesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -730,6 +990,8 @@ export type ProblemUpdateWithoutTestCasesInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProblemsNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutProblemNestedInput
   assessments?: Prisma.AssessmentProblemUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateWithoutTestCasesInput = {
@@ -737,6 +999,10 @@ export type ProblemUncheckedUpdateWithoutTestCasesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -745,6 +1011,8 @@ export type ProblemUncheckedUpdateWithoutTestCasesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutProblemNestedInput
   assessments?: Prisma.AssessmentProblemUncheckedUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUncheckedUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemCreateWithoutAssessmentsInput = {
@@ -752,6 +1020,10 @@ export type ProblemCreateWithoutAssessmentsInput = {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -760,6 +1032,8 @@ export type ProblemCreateWithoutAssessmentsInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedProblemsInput
   testCases?: Prisma.TestCaseCreateNestedManyWithoutProblemInput
   submissions?: Prisma.SubmissionCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateWithoutAssessmentsInput = {
@@ -767,6 +1041,10 @@ export type ProblemUncheckedCreateWithoutAssessmentsInput = {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -775,6 +1053,8 @@ export type ProblemUncheckedCreateWithoutAssessmentsInput = {
   updatedAt?: Date | string
   testCases?: Prisma.TestCaseUncheckedCreateNestedManyWithoutProblemInput
   submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveUncheckedCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemCreateOrConnectWithoutAssessmentsInput = {
@@ -798,6 +1078,10 @@ export type ProblemUpdateWithoutAssessmentsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -806,6 +1090,8 @@ export type ProblemUpdateWithoutAssessmentsInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProblemsNestedInput
   testCases?: Prisma.TestCaseUpdateManyWithoutProblemNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateWithoutAssessmentsInput = {
@@ -813,6 +1099,10 @@ export type ProblemUncheckedUpdateWithoutAssessmentsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -821,6 +1111,108 @@ export type ProblemUncheckedUpdateWithoutAssessmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   testCases?: Prisma.TestCaseUncheckedUpdateManyWithoutProblemNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUncheckedUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUncheckedUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemCreateWithoutSolvesInput = {
+  id?: string
+  title: string
+  slug: string
+  description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  difficulty: $Enums.Difficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedProblemsInput
+  testCases?: Prisma.TestCaseCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.SubmissionCreateNestedManyWithoutProblemInput
+  assessments?: Prisma.AssessmentProblemCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemUncheckedCreateWithoutSolvesInput = {
+  id?: string
+  title: string
+  slug: string
+  description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  difficulty: $Enums.Difficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  testCases?: Prisma.TestCaseUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutProblemInput
+  assessments?: Prisma.AssessmentProblemUncheckedCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicUncheckedCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemCreateOrConnectWithoutSolvesInput = {
+  where: Prisma.ProblemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutSolvesInput, Prisma.ProblemUncheckedCreateWithoutSolvesInput>
+}
+
+export type ProblemUpsertWithoutSolvesInput = {
+  update: Prisma.XOR<Prisma.ProblemUpdateWithoutSolvesInput, Prisma.ProblemUncheckedUpdateWithoutSolvesInput>
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutSolvesInput, Prisma.ProblemUncheckedCreateWithoutSolvesInput>
+  where?: Prisma.ProblemWhereInput
+}
+
+export type ProblemUpdateToOneWithWhereWithoutSolvesInput = {
+  where?: Prisma.ProblemWhereInput
+  data: Prisma.XOR<Prisma.ProblemUpdateWithoutSolvesInput, Prisma.ProblemUncheckedUpdateWithoutSolvesInput>
+}
+
+export type ProblemUpdateWithoutSolvesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProblemsNestedInput
+  testCases?: Prisma.TestCaseUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.SubmissionUpdateManyWithoutProblemNestedInput
+  assessments?: Prisma.AssessmentProblemUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemUncheckedUpdateWithoutSolvesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  testCases?: Prisma.TestCaseUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  assessments?: Prisma.AssessmentProblemUncheckedUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemCreateWithoutSubmissionsInput = {
@@ -828,6 +1220,10 @@ export type ProblemCreateWithoutSubmissionsInput = {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -836,6 +1232,8 @@ export type ProblemCreateWithoutSubmissionsInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedProblemsInput
   testCases?: Prisma.TestCaseCreateNestedManyWithoutProblemInput
   assessments?: Prisma.AssessmentProblemCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateWithoutSubmissionsInput = {
@@ -843,6 +1241,10 @@ export type ProblemUncheckedCreateWithoutSubmissionsInput = {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -851,6 +1253,8 @@ export type ProblemUncheckedCreateWithoutSubmissionsInput = {
   updatedAt?: Date | string
   testCases?: Prisma.TestCaseUncheckedCreateNestedManyWithoutProblemInput
   assessments?: Prisma.AssessmentProblemUncheckedCreateNestedManyWithoutProblemInput
+  solves?: Prisma.AssessmentSolveUncheckedCreateNestedManyWithoutProblemInput
+  topics?: Prisma.ProblemTopicUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemCreateOrConnectWithoutSubmissionsInput = {
@@ -874,6 +1278,10 @@ export type ProblemUpdateWithoutSubmissionsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -882,6 +1290,8 @@ export type ProblemUpdateWithoutSubmissionsInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProblemsNestedInput
   testCases?: Prisma.TestCaseUpdateManyWithoutProblemNestedInput
   assessments?: Prisma.AssessmentProblemUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateWithoutSubmissionsInput = {
@@ -889,6 +1299,10 @@ export type ProblemUncheckedUpdateWithoutSubmissionsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -897,6 +1311,8 @@ export type ProblemUncheckedUpdateWithoutSubmissionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   testCases?: Prisma.TestCaseUncheckedUpdateManyWithoutProblemNestedInput
   assessments?: Prisma.AssessmentProblemUncheckedUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUncheckedUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemCreateManyCreatedByInput = {
@@ -904,6 +1320,10 @@ export type ProblemCreateManyCreatedByInput = {
   title: string
   slug: string
   description: string
+  inputFormat?: string | null
+  outputFormat?: string | null
+  constraints?: string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty: $Enums.Difficulty
   timeLimitMs?: number
   memoryLimitMb?: number
@@ -916,6 +1336,10 @@ export type ProblemUpdateWithoutCreatedByInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -924,6 +1348,8 @@ export type ProblemUpdateWithoutCreatedByInput = {
   testCases?: Prisma.TestCaseUpdateManyWithoutProblemNestedInput
   submissions?: Prisma.SubmissionUpdateManyWithoutProblemNestedInput
   assessments?: Prisma.AssessmentProblemUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateWithoutCreatedByInput = {
@@ -931,6 +1357,10 @@ export type ProblemUncheckedUpdateWithoutCreatedByInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -939,6 +1369,8 @@ export type ProblemUncheckedUpdateWithoutCreatedByInput = {
   testCases?: Prisma.TestCaseUncheckedUpdateManyWithoutProblemNestedInput
   submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutProblemNestedInput
   assessments?: Prisma.AssessmentProblemUncheckedUpdateManyWithoutProblemNestedInput
+  solves?: Prisma.AssessmentSolveUncheckedUpdateManyWithoutProblemNestedInput
+  topics?: Prisma.ProblemTopicUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateManyWithoutCreatedByInput = {
@@ -946,6 +1378,10 @@ export type ProblemUncheckedUpdateManyWithoutCreatedByInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  constraints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterCode?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
   timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
   memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
@@ -962,12 +1398,16 @@ export type ProblemCountOutputType = {
   testCases: number
   submissions: number
   assessments: number
+  solves: number
+  topics: number
 }
 
 export type ProblemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   testCases?: boolean | ProblemCountOutputTypeCountTestCasesArgs
   submissions?: boolean | ProblemCountOutputTypeCountSubmissionsArgs
   assessments?: boolean | ProblemCountOutputTypeCountAssessmentsArgs
+  solves?: boolean | ProblemCountOutputTypeCountSolvesArgs
+  topics?: boolean | ProblemCountOutputTypeCountTopicsArgs
 }
 
 /**
@@ -1001,12 +1441,30 @@ export type ProblemCountOutputTypeCountAssessmentsArgs<ExtArgs extends runtime.T
   where?: Prisma.AssessmentProblemWhereInput
 }
 
+/**
+ * ProblemCountOutputType without action
+ */
+export type ProblemCountOutputTypeCountSolvesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssessmentSolveWhereInput
+}
+
+/**
+ * ProblemCountOutputType without action
+ */
+export type ProblemCountOutputTypeCountTopicsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProblemTopicWhereInput
+}
+
 
 export type ProblemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   title?: boolean
   slug?: boolean
   description?: boolean
+  inputFormat?: boolean
+  outputFormat?: boolean
+  constraints?: boolean
+  starterCode?: boolean
   difficulty?: boolean
   timeLimitMs?: boolean
   memoryLimitMb?: boolean
@@ -1017,6 +1475,8 @@ export type ProblemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   testCases?: boolean | Prisma.Problem$testCasesArgs<ExtArgs>
   submissions?: boolean | Prisma.Problem$submissionsArgs<ExtArgs>
   assessments?: boolean | Prisma.Problem$assessmentsArgs<ExtArgs>
+  solves?: boolean | Prisma.Problem$solvesArgs<ExtArgs>
+  topics?: boolean | Prisma.Problem$topicsArgs<ExtArgs>
   _count?: boolean | Prisma.ProblemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["problem"]>
 
@@ -1025,6 +1485,10 @@ export type ProblemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   title?: boolean
   slug?: boolean
   description?: boolean
+  inputFormat?: boolean
+  outputFormat?: boolean
+  constraints?: boolean
+  starterCode?: boolean
   difficulty?: boolean
   timeLimitMs?: boolean
   memoryLimitMb?: boolean
@@ -1039,6 +1503,10 @@ export type ProblemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   title?: boolean
   slug?: boolean
   description?: boolean
+  inputFormat?: boolean
+  outputFormat?: boolean
+  constraints?: boolean
+  starterCode?: boolean
   difficulty?: boolean
   timeLimitMs?: boolean
   memoryLimitMb?: boolean
@@ -1053,6 +1521,10 @@ export type ProblemSelectScalar = {
   title?: boolean
   slug?: boolean
   description?: boolean
+  inputFormat?: boolean
+  outputFormat?: boolean
+  constraints?: boolean
+  starterCode?: boolean
   difficulty?: boolean
   timeLimitMs?: boolean
   memoryLimitMb?: boolean
@@ -1061,12 +1533,14 @@ export type ProblemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProblemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "description" | "difficulty" | "timeLimitMs" | "memoryLimitMb" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["problem"]>
+export type ProblemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "description" | "inputFormat" | "outputFormat" | "constraints" | "starterCode" | "difficulty" | "timeLimitMs" | "memoryLimitMb" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["problem"]>
 export type ProblemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   testCases?: boolean | Prisma.Problem$testCasesArgs<ExtArgs>
   submissions?: boolean | Prisma.Problem$submissionsArgs<ExtArgs>
   assessments?: boolean | Prisma.Problem$assessmentsArgs<ExtArgs>
+  solves?: boolean | Prisma.Problem$solvesArgs<ExtArgs>
+  topics?: boolean | Prisma.Problem$topicsArgs<ExtArgs>
   _count?: boolean | Prisma.ProblemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProblemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1083,12 +1557,18 @@ export type $ProblemPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     testCases: Prisma.$TestCasePayload<ExtArgs>[]
     submissions: Prisma.$SubmissionPayload<ExtArgs>[]
     assessments: Prisma.$AssessmentProblemPayload<ExtArgs>[]
+    solves: Prisma.$AssessmentSolvePayload<ExtArgs>[]
+    topics: Prisma.$ProblemTopicPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     title: string
     slug: string
     description: string
+    inputFormat: string | null
+    outputFormat: string | null
+    constraints: string | null
+    starterCode: runtime.JsonValue | null
     difficulty: $Enums.Difficulty
     timeLimitMs: number
     memoryLimitMb: number
@@ -1493,6 +1973,8 @@ export interface Prisma__ProblemClient<T, Null = never, ExtArgs extends runtime.
   testCases<T extends Prisma.Problem$testCasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$testCasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TestCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   submissions<T extends Prisma.Problem$submissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$submissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assessments<T extends Prisma.Problem$assessmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$assessmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentProblemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  solves<T extends Prisma.Problem$solvesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$solvesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentSolvePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  topics<T extends Prisma.Problem$topicsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$topicsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProblemTopicPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1526,6 +2008,10 @@ export interface ProblemFieldRefs {
   readonly title: Prisma.FieldRef<"Problem", 'String'>
   readonly slug: Prisma.FieldRef<"Problem", 'String'>
   readonly description: Prisma.FieldRef<"Problem", 'String'>
+  readonly inputFormat: Prisma.FieldRef<"Problem", 'String'>
+  readonly outputFormat: Prisma.FieldRef<"Problem", 'String'>
+  readonly constraints: Prisma.FieldRef<"Problem", 'String'>
+  readonly starterCode: Prisma.FieldRef<"Problem", 'Json'>
   readonly difficulty: Prisma.FieldRef<"Problem", 'Difficulty'>
   readonly timeLimitMs: Prisma.FieldRef<"Problem", 'Int'>
   readonly memoryLimitMb: Prisma.FieldRef<"Problem", 'Int'>
@@ -2002,6 +2488,54 @@ export type Problem$assessmentsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.AssessmentProblemScalarFieldEnum | Prisma.AssessmentProblemScalarFieldEnum[]
+}
+
+/**
+ * Problem.solves
+ */
+export type Problem$solvesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssessmentSolve
+   */
+  select?: Prisma.AssessmentSolveSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssessmentSolve
+   */
+  omit?: Prisma.AssessmentSolveOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssessmentSolveInclude<ExtArgs> | null
+  where?: Prisma.AssessmentSolveWhereInput
+  orderBy?: Prisma.AssessmentSolveOrderByWithRelationInput | Prisma.AssessmentSolveOrderByWithRelationInput[]
+  cursor?: Prisma.AssessmentSolveWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssessmentSolveScalarFieldEnum | Prisma.AssessmentSolveScalarFieldEnum[]
+}
+
+/**
+ * Problem.topics
+ */
+export type Problem$topicsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProblemTopic
+   */
+  select?: Prisma.ProblemTopicSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProblemTopic
+   */
+  omit?: Prisma.ProblemTopicOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProblemTopicInclude<ExtArgs> | null
+  where?: Prisma.ProblemTopicWhereInput
+  orderBy?: Prisma.ProblemTopicOrderByWithRelationInput | Prisma.ProblemTopicOrderByWithRelationInput[]
+  cursor?: Prisma.ProblemTopicWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProblemTopicScalarFieldEnum | Prisma.ProblemTopicScalarFieldEnum[]
 }
 
 /**

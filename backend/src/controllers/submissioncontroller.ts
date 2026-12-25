@@ -2,10 +2,14 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 
-import { createSubmissionSchema } from "../validators/submissionvalidator.js";
+import {
+  createSubmissionSchema,
+  submissionHistoryQuerySchema
+} from "../validators/submissionvalidator.js";
 
 import {
   createSubmission,
+  getSubmissionHistory,
   getSubmissionStatus
 } from "../services/submissionservice.js";
 
@@ -87,6 +91,55 @@ export async function createSubmissionController(
     }
 
     console.error("Create submission error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
+export async function getSubmissionHistoryController(
+  req: Request,
+  res: Response
+) {
+  if (!req.auth) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required"
+    });
+  }
+
+  const validation = submissionHistoryQuerySchema.safeParse(req.query);
+
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid submission history filters",
+      errors: validation.error.issues
+    });
+  }
+
+  try {
+    const result = await getSubmissionHistory(
+      validation.data,
+      req.auth.userId,
+      req.auth.role
+    );
+
+    return res.status(200).json({
+      success: true,
+      ...result
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "SUBMISSION_FORBIDDEN") {
+      return res.status(403).json({
+        success: false,
+        message: "You don't have permission to access these submissions"
+      });
+    }
+
+    console.error("Get submission history error:", error);
 
     return res.status(500).json({
       success: false,

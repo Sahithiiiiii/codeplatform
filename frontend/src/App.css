@@ -2428,6 +2428,319 @@
   font-size: 10px;
 }
 
+.candidate-my-assessment-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.workspace-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.workspace-leaderboard-link {
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.workspace-finish-button {
+  min-height: 31px;
+  padding: 0 11px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.workspace-finish-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leaderboard-my-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border: 1px solid #d5dff5;
+  border-radius: 10px;
+  background: #f5f8ff;
+  font-size: 11px;
+  color: #5b6a8a;
+}
+
+.leaderboard-my-card strong {
+  color: #243354;
+  font-size: 13px;
+}
+
+.leaderboard-status-text {
+  text-transform: capitalize;
+}
+
+.leaderboard-row-me {
+  background: #f5f8ff;
+}
+
+.leaderboard-you-tag {
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #e4eaf9;
+  color: #364a85;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.leaderboard-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 18px;
+  font-size: 11px;
+  color: #677289;
+}
+
+.top-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-right: 8px;
+}
+
+.top-nav-links .text-link {
+  font-size: 11px;
+  color: #6b768c;
+  text-decoration: none;
+}
+
+.top-nav-links .text-link.is-active {
+  color: #364a85;
+  font-weight: 700;
+}
+
+.history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.history-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10px;
+  color: #6b768c;
+}
+
+.history-filter-field select {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid #d9dfe9;
+  border-radius: 7px;
+  background: #fff;
+  color: #2f3b54;
+  font-size: 11px;
+}
+
+.context-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.context-badge.is-practice {
+  color: #364a85;
+  background: #edf1fb;
+}
+
+.context-badge.is-assessment {
+  color: #6d4c9f;
+  background: #f3effa;
+}
+
+.history-verdict {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.history-verdict.is-accepted {
+  color: #16805a;
+  background: #eaf8f1;
+}
+
+.history-verdict.is-pending {
+  color: #5b6a9a;
+  background: #edf0fa;
+}
+
+.history-verdict.is-rejected {
+  color: #a44848;
+  background: #fff0ef;
+}
+
+.workspace-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.workspace-tab {
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #7c8698;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-tab.is-active {
+  border-color: #d5dff5;
+  background: #f0f3fc;
+  color: #364a85;
+}
+
+.history-compact-wrap {
+  max-height: 160px;
+  overflow: auto;
+}
+
+.history-compact-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.history-compact-table th,
+.history-compact-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #eceff5;
+  text-align: left;
+}
+
+.history-compact-table th {
+  color: #8790a0;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.practice-sample-cases {
+  margin-top: 18px;
+}
+
+.practice-sample-cases h3 {
+  margin: 0 0 10px;
+  font-size: 11px;
+  color: #56627c;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.admin-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.assessment-status-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.assessment-status-pill.is-draft {
+  color: #6b7280;
+  background: #f3f4f6;
+}
+
+.assessment-status-pill.is-published {
+  color: #16805a;
+  background: #eaf8f1;
+}
+
+.assessment-status-pill.is-cancelled {
+  color: #a44848;
+  background: #fff0ef;
+}
+
+.admin-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.is-danger-text {
+  color: #a44848 !important;
+}
+
+.admin-assessment-form {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+}
+
+.admin-schedule-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.admin-selected-problems {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.admin-selected-problem-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e5e9f1;
+  border-radius: 8px;
+  background: #fbfcfe;
+  font-size: 11px;
+}
+
+.admin-points-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #6b768c;
+}
+
+.admin-points-field input {
+  width: 72px;
+  padding: 4px 6px;
+  border: 1px solid #d9dfe9;
+  border-radius: 6px;
+}
+
+.admin-form-actions {
+  display: flex;
+  gap: 10px;
+}
+
 @media (max-width: 560px) {
   .candidate-my-assessment-row {
     grid-template-columns: minmax(0, 1fr) auto;

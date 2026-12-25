@@ -1,19 +1,38 @@
-
 import { Router } from "express";
 import { authenticate } from "../middleware/authmiddleware.js";
 import { authorizeRoles } from "../middleware/rolemiddleware.js";
 import {
+  cancelAssessmentController,
   createAssessmentController,
+  getAdminAssessmentsController,
+  getAssessmentByIdController,
+  getAssessmentLeaderboardController,
+  getAssessmentParticipantsController,
   getMyAssessmentsController,
   getPublishedAssessmentsController,
   joinAssessmentController,
   publishAssessmentController,
   startAssessmentController,
-  submitAssessmentController
+  submitAssessmentController,
+  updateAssessmentController
 } from "../controllers/assessmentcontroller.js";
+
 const router = Router();
 
-// Only authenticated admins can create assessments.
+// Static /admin and /my routes MUST come before /:id.
+router.get(
+  "/admin",
+  authenticate,
+  authorizeRoles("ADMIN"),
+  getAdminAssessmentsController
+);
+router.get(
+  "/my",
+  authenticate,
+  authorizeRoles("CANDIDATE"),
+  getMyAssessmentsController
+);
+
 router.post(
   "/",
   authenticate,
@@ -26,17 +45,29 @@ router.patch(
   authorizeRoles("ADMIN"),
   publishAssessmentController
 );
+router.patch(
+  "/:id/cancel",
+  authenticate,
+  authorizeRoles("ADMIN"),
+  cancelAssessmentController
+);
+router.patch(
+  "/:id",
+  authenticate,
+  authorizeRoles("ADMIN"),
+  updateAssessmentController
+);
+router.get(
+  "/:id/participants",
+  authenticate,
+  authorizeRoles("ADMIN"),
+  getAssessmentParticipantsController
+);
 router.post(
   "/:id/join",
   authenticate,
   authorizeRoles("CANDIDATE"),
   joinAssessmentController
-);
-router.get(
-  "/my",
-  authenticate,
-  authorizeRoles("CANDIDATE"),
-  getMyAssessmentsController
 );
 router.post(
   "/:id/start",
@@ -49,6 +80,16 @@ router.post(
   authenticate,
   authorizeRoles("CANDIDATE"),
   submitAssessmentController
+);
+router.get(
+  "/:id/leaderboard",
+  authenticate,
+  getAssessmentLeaderboardController
+);
+router.get(
+  "/:id",
+  authenticate,
+  getAssessmentByIdController
 );
 router.get(
   "/",

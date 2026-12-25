@@ -2,18 +2,26 @@
 import type { Request, Response } from "express";
 import { Prisma } from "../generated/prisma/client.js";
 import {
+  adminAssessmentQuerySchema,
   assessmentPaginationSchema,
   assessmentIdSchema,
-  createAssessmentSchema
+  createAssessmentSchema,
+  updateAssessmentSchema
 } from "../validators/assessmentvalidator.js";
 import {
+  cancelAssessment,
   createAssessment,
+  getAdminAssessments,
+  getAssessmentById,
+  getAssessmentLeaderboard,
+  getAssessmentParticipants,
   getMyAssessments,
   getPublishedAssessments,
   joinAssessment,
   publishAssessment,
   startAssessment,
-  submitAssessment
+  submitAssessment,
+  updateAssessment
 } from "../services/assessmentservice.js";
 
 export async function createAssessmentController(
@@ -204,6 +212,13 @@ export async function startAssessmentController(
         });
       }
 
+      if (error.message === "ASSESSMENT_ENDED") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment deadline has passed"
+        });
+      }
+
       if (error.message === "PARTICIPANT_CANNOT_START") {
         return res.status(409).json({
           success: false,
@@ -372,6 +387,13 @@ export async function submitAssessmentController(
         });
       }
 
+      if (error.message === "ASSESSMENT_ENDED") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment deadline has passed"
+        });
+      }
+
       if (error.message === "PARTICIPANT_NOT_STARTED") {
         return res.status(409).json({
           success: false,
@@ -396,28 +418,307 @@ export async function submitAssessmentController(
   }
 }
 
+export async function getAssessmentLeaderboardController(
+  req: Request,
+  res: Response
+) {
+  const idValidation = assessmentIdSchema.safeParse(req.params.id);
+  if (!idValidation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid assessment ID"
+    });
+  }
+
+  if (!req.auth) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required"
+    });
+  }
+
+  const pageValidation = assessmentPaginationSchema.safeParse(req.query);
+  if (!pageValidation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid pagination parameters",
+      errors: pageValidation.error.issues
+    });
+  }
+
+  try {
+    const result = await getAssessmentLeaderboard({
+      assessmentId: idValidation.data,
+      requesterId: req.auth.userId,
+      requesterRole: req.auth.role,
+      page: pageValidation.data.page,
+      limit: pageValidation.data.limit
+    });
+
+    return res.status(200).json({
+      success: true,
+      ...result
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "ASSESSMENT_NOT_FOUND") {
+        return res.status(404).json({
+          success: false,
+          message: "Assessment not found"
+        });
+      }
+
+      if (error.message === "ASSESSMENT_NOT_AVAILABLE") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment leaderboard is not available"
+        });
+      }
+    }
+
+    console.error("Get leaderboard error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
+export async function getAssessmentByIdController(
+  req: Request,
+  res: Response
+) {
+  const idValidation = assessmentIdSchema.safeParse(req.params.id);
+  if (!idValidation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid assessment ID"
+    });
+  }
+
+  if (!req.auth) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required"
+    });
+  }
+
+  try {
+    const assessment = await getAssessmentById(
+      idValidation.data,
+      req.auth.role
+    );
+
+    return res.status(200).json({
+      success: true,
+      assessment
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "ASSESSMENT_NOT_FOUND") {
+        return res.status(404).json({
+          success: false,
+          message: "Assessment not found"
+        });
+      }
+      if (error.message === "ASSESSMENT_NOT_AVAILABLE") {
+        return res.status(409).json({
+          success: false,
+          message: "Assessment is not available"
+        });
+      }
+    }
+
+    console.error("Get assessment error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
+export async function getAdminAssessmentsController(
+  req: Request,
+  res: Response
+) {
+  const validation = adminAssessmentQuerySchema.safeParse(req.query);
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid query parameters",
+      errors: validation.error.issues
+    });
+  }
+
+  try {
+    const result = await getAdminAssessments(validation.data);
+    return res.status(200).json({
+      success: true,
+      ...result
+    });
+  } catch (error) {
+    console.error("Get admin assessments error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
+export async function updateAssessmentController(
+  req: Request,
+  res: Response
+) {
+  const idValidation = assessmentIdSchema.safeParse(req.params.id);
+  if (!idValidation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid assessment ID"
+    });
+  }
+
+  const bodyValidation = updateAssessmentSchema.safeParse(req.body);
+  if (!bodyValidation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid assessment update data",
+      errors: bodyValidation.error.issues
+    });
+  }
+
+  try {
+    const assessment = await updateAssessment(
+      idValidation.data,
+      bodyValidation.data
+    );
+    return res.status(200).json({
+      success: true,
+      message: "Assessment updated successfully",
+      assessment
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      const map: Record<string, { status: number; message: string }> = {
+        ASSESSMENT_NOT_FOUND: { status: 404, message: "Assessment not found" },
+        ASSESSMENT_CANCELLED: { status: 409, message: "Cancelled assessments cannot be edited" },
+        ASSESSMENT_PROBLEMS_LOCKED: { status: 409, message: "Problems cannot be modified after an assessment is published" },
+        INVALID_ASSESSMENT_SCHEDULE: { status: 400, message: "End time must be after start time" },
+        ONE_OR_MORE_PROBLEMS_NOT_FOUND: { status: 404, message: "One or more selected problems were not found" }
+      };
+      const known = map[error.message];
+      if (known) {
+        return res.status(known.status).json({ success: false, message: known.message });
+      }
+    }
+    console.error("Update assessment error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
+export async function cancelAssessmentController(
+  req: Request,
+  res: Response
+) {
+  const idValidation = assessmentIdSchema.safeParse(req.params.id);
+  if (!idValidation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid assessment ID"
+    });
+  }
+
+  try {
+    const assessment = await cancelAssessment(idValidation.data);
+    return res.status(200).json({
+      success: true,
+      message: "Assessment cancelled successfully",
+      assessment
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "ASSESSMENT_NOT_FOUND") {
+        return res.status(404).json({ success: false, message: "Assessment not found" });
+      }
+      if (error.message === "ASSESSMENT_ALREADY_CANCELLED") {
+        return res.status(409).json({ success: false, message: "Assessment is already cancelled" });
+      }
+    }
+    console.error("Cancel assessment error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
+export async function getAssessmentParticipantsController(
+  req: Request,
+  res: Response
+) {
+  const idValidation = assessmentIdSchema.safeParse(req.params.id);
+  if (!idValidation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid assessment ID"
+    });
+  }
+
+  const pageValidation = assessmentPaginationSchema.safeParse(req.query);
+  if (!pageValidation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid pagination parameters",
+      errors: pageValidation.error.issues
+    });
+  }
+
+  try {
+    const result = await getAssessmentParticipants({
+      assessmentId: idValidation.data,
+      page: pageValidation.data.page,
+      limit: pageValidation.data.limit
+    });
+    return res.status(200).json({
+      success: true,
+      ...result
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "ASSESSMENT_NOT_FOUND") {
+      return res.status(404).json({
+        success: false,
+        message: "Assessment not found"
+      });
+    }
+    console.error("Get assessment participants error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+}
+
 export async function getPublishedAssessmentsController(
   req: Request,
   res: Response
 ) {
+  const validation = assessmentPaginationSchema.safeParse(req.query);
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid pagination parameters",
+      errors: validation.error.issues
+    });
+  }
+
   try {
-    const page = Number(req.query.page ?? 1);
-    const limit = Number(req.query.limit ?? 10);
-
-    if (
-      !Number.isInteger(page) ||
-      !Number.isInteger(limit) ||
-      page < 1 ||
-      limit < 1 ||
-      limit > 50
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid pagination parameters"
-      });
-    }
-
-    const result = await getPublishedAssessments(page, limit);
+    const result = await getPublishedAssessments(
+      validation.data.page,
+      validation.data.limit
+    );
 
     return res.status(200).json({
       success: true,

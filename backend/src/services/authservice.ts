@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma } from "../config/prisma.js";
-import {jwtSecret} from "../config/jwt.js"
+import { jwtSecret, jwtExpiresIn } from "../config/jwt.js";
 
 export async function registerUser(
     name: string,
@@ -39,7 +39,7 @@ export async function registerUser(
             role: user.role
         },
         jwtSecret,
-        { expiresIn: "1d" }
+        { expiresIn: jwtExpiresIn, algorithm: "HS256" }
     );
 
     return { user, token };
@@ -62,7 +62,7 @@ export async function loginUser(email:string,password:string){
             role: user.role
         },
         jwtSecret,
-        { expiresIn: "1d" }
+        { expiresIn: jwtExpiresIn, algorithm: "HS256" }
     );
 
     return {

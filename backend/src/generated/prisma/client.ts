@@ -52,6 +52,26 @@ export type User = Prisma.UserModel
  */
 export type Problem = Prisma.ProblemModel
 /**
+ * Model Topic
+ * 
+ */
+export type Topic = Prisma.TopicModel
+/**
+ * Model ProblemTopic
+ * 
+ */
+export type ProblemTopic = Prisma.ProblemTopicModel
+/**
+ * Model TopicPrerequisite
+ * 
+ */
+export type TopicPrerequisite = Prisma.TopicPrerequisiteModel
+/**
+ * Model CandidateTopicStat
+ * 
+ */
+export type CandidateTopicStat = Prisma.CandidateTopicStatModel
+/**
  * Model TestCase
  * 
  */
@@ -71,6 +91,11 @@ export type AssessmentProblem = Prisma.AssessmentProblemModel
  * 
  */
 export type AssessmentParticipant = Prisma.AssessmentParticipantModel
+/**
+ * Model AssessmentSolve
+ * 
+ */
+export type AssessmentSolve = Prisma.AssessmentSolveModel
 /**
  * Model Submission
  * 

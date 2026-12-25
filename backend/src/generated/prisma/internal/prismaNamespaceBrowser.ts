@@ -53,10 +53,15 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Problem: 'Problem',
+  Topic: 'Topic',
+  ProblemTopic: 'ProblemTopic',
+  TopicPrerequisite: 'TopicPrerequisite',
+  CandidateTopicStat: 'CandidateTopicStat',
   TestCase: 'TestCase',
   Assessment: 'Assessment',
   AssessmentProblem: 'AssessmentProblem',
   AssessmentParticipant: 'AssessmentParticipant',
+  AssessmentSolve: 'AssessmentSolve',
   Submission: 'Submission'
 } as const
 
@@ -94,6 +99,10 @@ export const ProblemScalarFieldEnum = {
   title: 'title',
   slug: 'slug',
   description: 'description',
+  inputFormat: 'inputFormat',
+  outputFormat: 'outputFormat',
+  constraints: 'constraints',
+  starterCode: 'starterCode',
   difficulty: 'difficulty',
   timeLimitMs: 'timeLimitMs',
   memoryLimitMb: 'memoryLimitMb',
@@ -103,6 +112,53 @@ export const ProblemScalarFieldEnum = {
 } as const
 
 export type ProblemScalarFieldEnum = (typeof ProblemScalarFieldEnum)[keyof typeof ProblemScalarFieldEnum]
+
+
+export const TopicScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TopicScalarFieldEnum = (typeof TopicScalarFieldEnum)[keyof typeof TopicScalarFieldEnum]
+
+
+export const ProblemTopicScalarFieldEnum = {
+  problemId: 'problemId',
+  topicId: 'topicId'
+} as const
+
+export type ProblemTopicScalarFieldEnum = (typeof ProblemTopicScalarFieldEnum)[keyof typeof ProblemTopicScalarFieldEnum]
+
+
+export const TopicPrerequisiteScalarFieldEnum = {
+  topicId: 'topicId',
+  prerequisiteId: 'prerequisiteId'
+} as const
+
+export type TopicPrerequisiteScalarFieldEnum = (typeof TopicPrerequisiteScalarFieldEnum)[keyof typeof TopicPrerequisiteScalarFieldEnum]
+
+
+export const CandidateTopicStatScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  topicId: 'topicId',
+  attempts: 'attempts',
+  acceptedCount: 'acceptedCount',
+  wrongAnswerCount: 'wrongAnswerCount',
+  solvedProblems: 'solvedProblems',
+  easySolved: 'easySolved',
+  mediumSolved: 'mediumSolved',
+  hardSolved: 'hardSolved',
+  lastAttemptAt: 'lastAttemptAt',
+  proficiency: 'proficiency',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CandidateTopicStatScalarFieldEnum = (typeof CandidateTopicStatScalarFieldEnum)[keyof typeof CandidateTopicStatScalarFieldEnum]
 
 
 export const TestCaseScalarFieldEnum = {
@@ -149,6 +205,7 @@ export const AssessmentParticipantScalarFieldEnum = {
   userId: 'userId',
   status: 'status',
   totalScore: 'totalScore',
+  lastAcceptedAt: 'lastAcceptedAt',
   startedAt: 'startedAt',
   submittedAt: 'submittedAt',
   createdAt: 'createdAt',
@@ -156,6 +213,19 @@ export const AssessmentParticipantScalarFieldEnum = {
 } as const
 
 export type AssessmentParticipantScalarFieldEnum = (typeof AssessmentParticipantScalarFieldEnum)[keyof typeof AssessmentParticipantScalarFieldEnum]
+
+
+export const AssessmentSolveScalarFieldEnum = {
+  id: 'id',
+  assessmentId: 'assessmentId',
+  participantId: 'participantId',
+  problemId: 'problemId',
+  submissionId: 'submissionId',
+  pointsAwarded: 'pointsAwarded',
+  solvedAt: 'solvedAt'
+} as const
+
+export type AssessmentSolveScalarFieldEnum = (typeof AssessmentSolveScalarFieldEnum)[keyof typeof AssessmentSolveScalarFieldEnum]
 
 
 export const SubmissionScalarFieldEnum = {
@@ -188,12 +258,29 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 export const NullsOrder = {

@@ -5,8 +5,14 @@ import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { AdminProblemsPage } from './pages/AdminProblemsPage'
+import { AdminAssessmentsPage } from './pages/AdminAssessmentsPage'
+import { AdminSubmissionsPage } from './pages/AdminSubmissionsPage'
 import { CandidateDashboardPage } from './pages/CandidateDashboardPage'
 import { CandidateWorkspacePage } from './pages/CandidateWorkspacePage'
+import { LeaderboardPage } from './pages/LeaderboardPage'
+import { PracticeCatalogPage } from './pages/PracticeCatalogPage'
+import { PracticeWorkspacePage } from './pages/PracticeWorkspacePage'
+import { SubmissionHistoryPage } from './pages/SubmissionHistoryPage'
 import './App.css'
 
 function AppContent() {
@@ -21,7 +27,21 @@ function AppContent() {
   const workspaceRoute = pathname.match(
     /^\/candidate\/assessments\/([^/]+)\/problems\/([^/]+)$/,
   )
+  const candidateLeaderboardRoute = pathname.match(
+    /^\/candidate\/assessments\/([^/]+)\/leaderboard$/,
+  )
+  const adminLeaderboardRoute = pathname.match(
+    /^\/admin\/assessments\/([^/]+)\/leaderboard$/,
+  )
+  const practiceWorkspaceRoute = pathname.match(
+    /^\/candidate\/practice\/([^/]+)$/,
+  )
+  const isPracticeCatalogRoute = pathname === '/candidate/practice'
+  const isSubmissionHistoryRoute = pathname === '/candidate/submissions'
   const isWorkspaceRoute = workspaceRoute !== null
+  const isCandidateLeaderboardRoute = candidateLeaderboardRoute !== null
+  const isAdminLeaderboardRoute = adminLeaderboardRoute !== null
+  const isPracticeWorkspaceRoute = practiceWorkspaceRoute !== null
 
   useEffect(() => {
     const updatePath = () => setPathname(window.location.pathname)
@@ -35,14 +55,27 @@ function AppContent() {
 
   useEffect(() => {
     if (user?.role === 'ADMIN') {
-      if (pathname !== '/admin' && !pathname.startsWith('/admin/problems')) {
+      if (
+        pathname !== '/admin'
+        && !pathname.startsWith('/admin/problems')
+        && !pathname.startsWith('/admin/assessments')
+        && pathname !== '/admin/submissions'
+        && !isAdminLeaderboardRoute
+      ) {
         window.history.replaceState({}, '', '/admin')
       }
       return
     }
 
     if (user?.role === 'CANDIDATE') {
-      if (pathname !== '/candidate' && !isWorkspaceRoute) {
+      if (
+        pathname !== '/candidate'
+        && !isWorkspaceRoute
+        && !isCandidateLeaderboardRoute
+        && !isPracticeCatalogRoute
+        && !isPracticeWorkspaceRoute
+        && !isSubmissionHistoryRoute
+      ) {
         window.history.replaceState({}, '', '/candidate')
       }
       return
@@ -51,7 +84,16 @@ function AppContent() {
     if (pathname !== '/' && pathname !== '/login' && pathname !== '/register') {
       window.history.replaceState({}, '', '/login')
     }
-  }, [pathname, user, isWorkspaceRoute])
+  }, [
+    pathname,
+    user,
+    isWorkspaceRoute,
+    isCandidateLeaderboardRoute,
+    isAdminLeaderboardRoute,
+    isPracticeCatalogRoute,
+    isPracticeWorkspaceRoute,
+    isSubmissionHistoryRoute,
+  ])
 
   if (isLoading) {
     return (
@@ -77,10 +119,33 @@ function AppContent() {
   }
 
   if (user) {
-    if (user.role === 'ADMIN' && pathname.startsWith('/admin/problems')) {
-      return <AdminProblemsPage pathname={pathname} />
+    if (user.role === 'ADMIN') {
+      if (pathname.startsWith('/admin/problems')) {
+        return <AdminProblemsPage pathname={pathname} />
+      }
+      if (adminLeaderboardRoute) {
+        return <LeaderboardPage key={adminLeaderboardRoute[1]} assessmentId={adminLeaderboardRoute[1]} />
+      }
+      if (pathname.startsWith('/admin/assessments')) {
+        return <AdminAssessmentsPage pathname={pathname} />
+      }
+      if (pathname === '/admin/submissions') {
+        return <AdminSubmissionsPage />
+      }
     }
     if (user.role === 'CANDIDATE') {
+      if (candidateLeaderboardRoute) {
+        return <LeaderboardPage key={candidateLeaderboardRoute[1]} assessmentId={candidateLeaderboardRoute[1]} />
+      }
+      if (isSubmissionHistoryRoute) {
+        return <SubmissionHistoryPage />
+      }
+      if (practiceWorkspaceRoute) {
+        return <PracticeWorkspacePage key={practiceWorkspaceRoute[1]} problemId={practiceWorkspaceRoute[1]} />
+      }
+      if (isPracticeCatalogRoute) {
+        return <PracticeCatalogPage />
+      }
       if (workspaceRoute) {
         return (
           <CandidateWorkspacePage

@@ -24,3 +24,26 @@ export const createSubmissionSchema = z.object({
 export type CreateSubmissionInput = z.infer<
   typeof createSubmissionSchema
 >;
+
+export const submissionHistoryQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+  problemId: z.string().uuid().optional(),
+  assessmentId: z.string().uuid().optional(),
+  userId: z.string().uuid().optional(),
+  practiceOnly: z.enum(["true", "false"]).optional(),
+  language: z.enum(["PYTHON", "JAVA", "CPP"]).optional(),
+  status: z.enum(["QUEUED", "RUNNING", "COMPLETED", "FAILED"]).optional(),
+  verdict: z.enum([
+    "ACCEPTED",
+    "WRONG_ANSWER",
+    "TIME_LIMIT_EXCEEDED",
+    "RUNTIME_ERROR",
+    "COMPILATION_ERROR",
+    "INTERNAL_ERROR"
+  ]).optional()
+}).strict();
+
+export type SubmissionHistoryQuery = z.infer<
+  typeof submissionHistoryQuerySchema
+>;
